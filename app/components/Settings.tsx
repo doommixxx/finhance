@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { version } from '../../package.json';
 import { useDataExport } from '../hooks/useLocalStorage';
 import StorageInfo from './StorageInfo';
 
@@ -222,7 +223,7 @@ export default function Settings({ isDarkTheme, onToggleTheme }: SettingsProps) 
             <span className={`text-sm font-medium ${
               isDarkTheme ? 'text-white' : 'text-gray-900'
             }`}>
-              0.0.1
+              {version}
             </span>
           </div>
           <div className="flex justify-between">
