@@ -12,7 +12,14 @@
     "start": "next start",
     "start:full": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
     "start:backend": "node scripts/backend-python.js",
-    "start:frontend": "next start"
+    "start:frontend": "next start",
+    "format": "prettier --write app scripts tests public next.config.ts vitest.config.ts postcss.config.mjs eslint.config.mjs package.json package-lock.json tsconfig.json .prettierrc.json .vscode && node scripts/ruff.js format",
+    "format:check": "prettier --check app scripts tests public next.config.ts vitest.config.ts postcss.config.mjs eslint.config.mjs package.json package-lock.json tsconfig.json .prettierrc.json .vscode && node scripts/ruff.js format --check",
+    "lint": "eslint . && node scripts/ruff.js check",
+    "typecheck": "tsc --noEmit",
+    "hooks:install": "git config --local core.hooksPath .githooks",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "animejs": "^4.2.2",
@@ -23,12 +30,20 @@
     "recharts": "^3.2.1"
   },
   "devDependencies": {
+    "@next/eslint-plugin-next": "15.5.4",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "3.2.4",
     "concurrently": "^8.2.2",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "16.5.0",
+    "prettier": "3.10.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "typescript-eslint": "8.74.0",
+    "vitest": "3.2.4"
   }
 }

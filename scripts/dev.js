@@ -26,13 +26,13 @@ function colorLog(color, message) {
 function startBackend() {
   return new Promise((resolve, reject) => {
     const backendPath = path.join(__dirname, '..', 'finhance-backend');
-    
+
     colorLog('cyan', '🚀 Запуск Backend API...');
-    
+
     const backend = spawn('python', ['start.py'], {
       cwd: backendPath,
       stdio: 'pipe',
-      shell: true
+      shell: true,
     });
 
     backend.stdout.on('data', (data) => {
@@ -47,7 +47,9 @@ function startBackend() {
     backend.stderr.on('data', (data) => {
       const output = data.toString();
       if (!output.includes('INFO')) {
-        process.stderr.write(`${colors.red}[Backend Error]${colors.reset} ${output}`);
+        process.stderr.write(
+          `${colors.red}[Backend Error]${colors.reset} ${output}`,
+        );
       }
     });
 
@@ -67,10 +69,10 @@ function startBackend() {
 function startFrontend() {
   return new Promise((resolve, reject) => {
     colorLog('cyan', '🚀 Запуск Frontend...');
-    
+
     const frontend = spawn('npm', ['run', 'dev:frontend'], {
       stdio: 'pipe',
-      shell: true
+      shell: true,
     });
 
     frontend.stdout.on('data', (data) => {
@@ -79,13 +81,17 @@ function startFrontend() {
         colorLog('green', '✅ Frontend запущен на http://localhost:3000');
         resolve(frontend);
       }
-      process.stdout.write(`${colors.magenta}[Frontend]${colors.reset} ${output}`);
+      process.stdout.write(
+        `${colors.magenta}[Frontend]${colors.reset} ${output}`,
+      );
     });
 
     frontend.stderr.on('data', (data) => {
       const output = data.toString();
       if (!output.includes('warn')) {
-        process.stderr.write(`${colors.red}[Frontend Error]${colors.reset} ${output}`);
+        process.stderr.write(
+          `${colors.red}[Frontend Error]${colors.reset} ${output}`,
+        );
       }
     });
 
@@ -106,12 +112,12 @@ async function main() {
   console.clear();
   colorLog('bright', '🎯 Finhance Development Environment');
   colorLog('bright', '=====================================');
-  
+
   try {
     // Запускаем backend и frontend параллельно
     const [backend, frontend] = await Promise.all([
       startBackend(),
-      startFrontend()
+      startFrontend(),
     ]);
 
     colorLog('green', '\n🎉 Оба сервера запущены!');
@@ -133,7 +139,6 @@ async function main() {
       frontend.kill('SIGTERM');
       process.exit(0);
     });
-
   } catch (error) {
     colorLog('red', `❌ Ошибка запуска: ${error.message}`);
     process.exit(1);

@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Optional
-from datetime import datetime
 
 from app.core.database import get_db
 from app.models.goal import GoalStatus
@@ -17,15 +16,12 @@ router = APIRouter()
 async def create_goal(
     goal_data: GoalCreate,
     current_user: User = Depends(require_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Создать новую финансовую цель"""
     goal_service = GoalService(db)
-    
-    goal = await goal_service.create_goal(
-        user_id=current_user.id,
-        goal_data=goal_data
-    )
+
+    goal = await goal_service.create_goal(user_id=current_user.id, goal_data=goal_data)
     return goal
 
 
@@ -35,28 +31,24 @@ async def get_goals(
     limit: int = Query(100, ge=1, le=1000),
     status_filter: Optional[GoalStatus] = Query(None),
     current_user: User = Depends(require_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Получить список целей пользователя"""
     goal_service = GoalService(db)
-    
+
     goals = await goal_service.get_user_goals(
-        user_id=current_user.id,
-        skip=skip,
-        limit=limit,
-        status_filter=status_filter
+        user_id=current_user.id, skip=skip, limit=limit, status_filter=status_filter
     )
     return goals
 
 
 @router.get("/progress", response_model=List[GoalProgress])
 async def get_goals_progress(
-    current_user: User = Depends(require_user),
-    db: AsyncSession = Depends(get_db)
+    current_user: User = Depends(require_user), db: AsyncSession = Depends(get_db)
 ):
     """Получить прогресс по всем активным целям"""
     goal_service = GoalService(db)
-    
+
     progress = await goal_service.get_goals_progress(user_id=current_user.id)
     return progress
 
@@ -65,21 +57,17 @@ async def get_goals_progress(
 async def get_goal(
     goal_id: int,
     current_user: User = Depends(require_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Получить конкретную цель"""
     goal_service = GoalService(db)
-    
-    goal = await goal_service.get_goal(
-        goal_id=goal_id,
-        user_id=current_user.id
-    )
+
+    goal = await goal_service.get_goal(goal_id=goal_id, user_id=current_user.id)
     if not goal:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Цель не найдена"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Цель не найдена"
         )
-    
+
     return goal
 
 
@@ -88,22 +76,19 @@ async def update_goal(
     goal_id: int,
     goal_update: GoalUpdate,
     current_user: User = Depends(require_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Обновить цель"""
     goal_service = GoalService(db)
-    
+
     goal = await goal_service.update_goal(
-        goal_id=goal_id,
-        user_id=current_user.id,
-        goal_update=goal_update
+        goal_id=goal_id, user_id=current_user.id, goal_update=goal_update
     )
     if not goal:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Цель не найдена"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Цель не найдена"
         )
-    
+
     return goal
 
 
@@ -112,22 +97,19 @@ async def contribute_to_goal(
     goal_id: int,
     amount: float,
     current_user: User = Depends(require_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Внести вклад в цель"""
     goal_service = GoalService(db)
-    
+
     success = await goal_service.contribute_to_goal(
-        goal_id=goal_id,
-        user_id=current_user.id,
-        amount=amount
+        goal_id=goal_id, user_id=current_user.id, amount=amount
     )
     if not success:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Цель не найдена"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Цель не найдена"
         )
-    
+
     return {"message": "Вклад успешно внесен"}
 
 
@@ -135,19 +117,15 @@ async def contribute_to_goal(
 async def delete_goal(
     goal_id: int,
     current_user: User = Depends(require_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
 ):
     """Удалить цель"""
     goal_service = GoalService(db)
-    
-    success = await goal_service.delete_goal(
-        goal_id=goal_id,
-        user_id=current_user.id
-    )
+
+    success = await goal_service.delete_goal(goal_id=goal_id, user_id=current_user.id)
     if not success:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Цель не найдена"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Цель не найдена"
         )
-    
+
     return {"message": "Цель успешно удалена"}

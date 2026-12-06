@@ -25,21 +25,21 @@ function colorLog(color, message) {
 function checkPython() {
   return new Promise((resolve, reject) => {
     colorLog('cyan', '🐍 Проверка Python...');
-    
+
     const python = spawnBackendPython(['--version']);
-    
+
     python.stdout.on('data', (data) => {
       const version = data.toString().trim();
       colorLog('green', `✅ ${version}`);
       resolve();
     });
-    
+
     python.stderr.on('data', (data) => {
       const error = data.toString();
       colorLog('red', `❌ Python не найден: ${error}`);
       reject(new Error('Python не установлен'));
     });
-    
+
     python.on('close', (code) => {
       if (code !== 0) reject(new Error('Python не найден или не запускается'));
     });
@@ -53,7 +53,6 @@ function checkPython() {
 
 function installBackendDependencies() {
   return new Promise((resolve, reject) => {
-    
     // Проверяем существование requirements.txt
     const requirementsPath = path.join(backendPath, 'requirements.txt');
     if (!fs.existsSync(requirementsPath)) {
@@ -61,13 +60,16 @@ function installBackendDependencies() {
       reject(new Error('requirements.txt не найден'));
       return;
     }
-    
+
     colorLog('cyan', '📦 Установка зависимостей backend...');
-    
-    const pip = spawnBackendPython(['-m', 'pip', 'install', '-r', 'requirements.txt'], {
-      stdio: 'inherit'
-    });
-    
+
+    const pip = spawnBackendPython(
+      ['-m', 'pip', 'install', '-r', 'requirements.txt'],
+      {
+        stdio: 'inherit',
+      },
+    );
+
     pip.on('close', (code) => {
       if (code === 0) {
         colorLog('green', '✅ Зависимости backend установлены');
@@ -77,7 +79,7 @@ function installBackendDependencies() {
         reject(new Error(`pip install завершился с кодом ${code}`));
       }
     });
-    
+
     pip.on('error', (error) => {
       colorLog('red', `❌ Ошибка запуска pip: ${error.message}`);
       reject(error);
@@ -88,10 +90,10 @@ function installBackendDependencies() {
 function setupBackendEnv() {
   const envPath = path.join(backendPath, '.env');
   const envExamplePath = path.join(backendPath, 'env.example');
-  
+
   if (!fs.existsSync(envPath) && fs.existsSync(envExamplePath)) {
     colorLog('cyan', '📝 Создание .env файла...');
-    
+
     try {
       const envExample = fs.readFileSync(envExamplePath, 'utf8');
       fs.writeFileSync(envPath, envExample);
@@ -109,18 +111,17 @@ async function main() {
   console.clear();
   colorLog('bright', '🔧 Установка Backend Dependencies');
   colorLog('bright', '==================================');
-  
+
   try {
     await checkPython();
     setupBackendEnv();
     await installBackendDependencies();
-    
+
     colorLog('green', '\n🎉 Backend готов к работе!');
     colorLog('yellow', '📋 Следующие шаги:');
     colorLog('yellow', '   1. Настройте базу данных PostgreSQL');
     colorLog('yellow', '   2. Обновите DATABASE_URL в .env файле');
     colorLog('yellow', '   3. Запустите: npm run dev');
-    
   } catch (error) {
     colorLog('red', `❌ Ошибка установки: ${error.message}`);
     process.exit(1);

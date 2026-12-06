@@ -2,6 +2,7 @@
 """
 Скрипт для запуска FastAPI backend сервера
 """
+
 import uvicorn
 import os
 import sys
@@ -44,5 +45,5 @@ if __name__ == "__main__":
         port=port,
         reload=True,
         reload_dirs=[str(current_dir)],
-        log_level="info"
+        log_level="info",
     )

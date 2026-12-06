@@ -23,24 +23,46 @@ export default function Goals({ goals, isDarkTheme }: GoalsProps) {
 
   return (
     <div ref={ref} className="space-y-6">
-      {goals.map(goal => (
-        <div key={goal.id} className={`goal-card rounded-3xl p-8 shadow-lg transition-colors ${isDarkTheme ? 'bg-gray-900 text-white' : 'bg-white'}`}>
+      {goals.map((goal) => (
+        <div
+          key={goal.id}
+          className={`goal-card rounded-3xl p-8 shadow-lg transition-colors ${isDarkTheme ? 'bg-gray-900 text-white' : 'bg-white'}`}
+        >
           <div className="flex items-start justify-between mb-6">
             <div>
-              <h3 className={`font-bold text-xl ${isDarkTheme ? 'text-white' : 'text-gray-900'}`}>{goal.title}</h3>
-              <p className={`text-sm mt-1 ${isDarkTheme ? 'text-gray-400' : 'text-gray-600'}`}>
+              <h3
+                className={`font-bold text-xl ${isDarkTheme ? 'text-white' : 'text-gray-900'}`}
+              >
+                {goal.title}
+              </h3>
+              <p
+                className={`text-sm mt-1 ${isDarkTheme ? 'text-gray-400' : 'text-gray-600'}`}
+              >
                 {goal.type === 'save' ? 'Накопление' : 'Сокращение расходов'}
               </p>
             </div>
             <div className="text-right">
-                <p className={`text-3xl font-bold ${isDarkTheme ? 'text-white' : 'text-gray-900'}`}>{Math.round((goal.current / goal.target) * 100)}%</p>
-              <p className={`text-sm ${isDarkTheme ? 'text-gray-400' : 'text-gray-600'}`}>{goal.current.toLocaleString('ru-RU')} / {goal.target.toLocaleString('ru-RU')} ₽</p>
+              <p
+                className={`text-3xl font-bold ${isDarkTheme ? 'text-white' : 'text-gray-900'}`}
+              >
+                {Math.round((goal.current / goal.target) * 100)}%
+              </p>
+              <p
+                className={`text-sm ${isDarkTheme ? 'text-gray-400' : 'text-gray-600'}`}
+              >
+                {goal.current.toLocaleString('ru-RU')} /{' '}
+                {goal.target.toLocaleString('ru-RU')} ₽
+              </p>
             </div>
           </div>
-          <div className={`w-full rounded-full h-4 overflow-hidden ${isDarkTheme ? 'bg-gray-800' : 'bg-gray-200'}`}>
-            <div 
+          <div
+            className={`w-full rounded-full h-4 overflow-hidden ${isDarkTheme ? 'bg-gray-800' : 'bg-gray-200'}`}
+          >
+            <div
               className="bg-gradient-to-r from-yellow-400 to-yellow-500 h-full rounded-full transition-all duration-500"
-              style={{ width: `${Math.min((goal.current / goal.target) * 100, 100)}%` }}
+              style={{
+                width: `${Math.min((goal.current / goal.target) * 100, 100)}%`,
+              }}
             />
           </div>
         </div>

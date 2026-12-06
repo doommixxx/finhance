@@ -1,6 +1,5 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 import os
 import uvicorn
 from contextlib import asynccontextmanager
@@ -23,7 +22,7 @@ app = FastAPI(
     title="Finhance API",
     description="API для управления личными финансами",
     version="1.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 # CORS middleware
@@ -38,7 +37,9 @@ app.add_middleware(
 # Include routers
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["authentication"])
 app.include_router(users.router, prefix="/api/v1/users", tags=["users"])
-app.include_router(transactions.router, prefix="/api/v1/transactions", tags=["transactions"])
+app.include_router(
+    transactions.router, prefix="/api/v1/transactions", tags=["transactions"]
+)
 app.include_router(goals.router, prefix="/api/v1/goals", tags=["goals"])
 
 
@@ -57,5 +58,5 @@ if __name__ == "__main__":
         "main:app",
         host="127.0.0.1",
         port=int(os.environ.get("BACKEND_PORT", "8000")),
-        reload=True
+        reload=True,
     )
