@@ -5,9 +5,10 @@ const path = require('node:path');
 const backendPath = path.join(__dirname, '..', 'finhance-backend');
 
 function spawnBackendPython(args, options = {}) {
-  const executable = process.platform === 'win32'
-    ? path.join('Scripts', 'python.exe')
-    : path.join('bin', 'python');
+  const executable =
+    process.platform === 'win32'
+      ? path.join('Scripts', 'python.exe')
+      : path.join('bin', 'python');
   const localPython = path.join(backendPath, '.venv', executable);
   return spawn(existsSync(localPython) ? localPython : 'python', args, {
     cwd: backendPath,
@@ -18,7 +19,9 @@ function spawnBackendPython(args, options = {}) {
 if (require.main === module) {
   const child = spawnBackendPython(['start.py'], { stdio: 'inherit' });
   child.on('error', (error) => {
-    console.error(`Не удалось запустить Python. Проверьте виртуальную среду backend: ${error.message}`);
+    console.error(
+      `Не удалось запустить Python. Проверьте виртуальную среду backend: ${error.message}`,
+    );
     process.exitCode = 1;
   });
   child.on('exit', (code) => {

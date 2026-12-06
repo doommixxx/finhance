@@ -8,7 +8,9 @@ interface FloatingActionButtonProps {
   onClick: () => void;
 }
 
-export default function FloatingActionButton({ onClick }: FloatingActionButtonProps) {
+export default function FloatingActionButton({
+  onClick,
+}: FloatingActionButtonProps) {
   const { ref, scaleIn, pulse } = useAnime<HTMLButtonElement>();
 
   useEffect(() => {
@@ -16,12 +18,12 @@ export default function FloatingActionButton({ onClick }: FloatingActionButtonPr
     const timer = setTimeout(() => {
       scaleIn(500, 600);
     }, 100);
-    
+
     // Периодическая пульсация
     const interval = setInterval(() => {
       pulse(0);
     }, 3000);
-    
+
     return () => {
       clearTimeout(timer);
       clearInterval(interval);

@@ -101,6 +101,31 @@ finhance/
 - `npm run dev:backend` - Только backend
 - `npm run dev:backend:install` - Установка backend зависимостей
 
+## Проверки кода
+
+Для проверок установите зависимости в корне проекта. Команды ниже рассчитаны на Node.js 24 и Python 3.12.
+
+```powershell
+npm.cmd ci
+py -3.12 -m venv finhance-backend/.venv
+.\finhance-backend\.venv\Scripts\python.exe -m pip install -r requirements-quality.txt
+npm.cmd run hooks:install
+```
+
+Если виртуальная среда backend уже создана, используйте её. После установки запустите:
+
+```powershell
+npm.cmd run format:check
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run test:coverage
+```
+
+Команда `npm.cmd run format` применяет форматирование. Хук pre-commit запускает проверку формата и линтер. Перед коммитом добавьте в индекс проверенную версию файлов.
+
+Настройка VS Code и результаты анализа описаны в [docs/module4](docs/module4/).
+
 ## 🌐 Доступные URL
 
 После запуска `npm run dev`:

@@ -1,0 +1,7 @@
+.next/
+.next-dev/
+out/
+coverage/
+node_modules/
+finhance-backend/.venv/
+finhance-backend/.env

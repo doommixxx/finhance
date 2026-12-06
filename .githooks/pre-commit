@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+node scripts/check-staged.js
+npm run format:check
+npm run lint

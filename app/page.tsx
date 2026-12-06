@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Header from './components/Header';
 import BalanceCard from './components/BalanceCard';
 import Navigation from './components/Navigation';
@@ -9,8 +9,13 @@ import FloatingActionButton from './components/FloatingActionButton';
 import AddGoalButton from './components/AddGoalButton';
 import AddTransactionModal from './components/AddTransactionModal';
 import AddGoalModal from './components/AddGoalModal';
-import { Transaction, Goal, Achievement, NewTransaction, NewGoal } from './types';
-import { useAppSettings, useAppData, useDataMigration, useAchievements } from './hooks/index';
+import { Transaction, NewTransaction, NewGoal } from './types';
+import {
+  useAppSettings,
+  useAppData,
+  useDataMigration,
+  useAchievements,
+} from './hooks/index';
 import { useLocalStorageCleanup } from './hooks/useLocalStorageCleanup';
 import { useTheme } from './hooks/useTheme';
 import DebugInfo from './components/DebugInfo';
@@ -18,104 +23,116 @@ import DebugInfo from './components/DebugInfo';
 export default function FinHanceApp() {
   // Используем хук темы с предотвращением гидратации
   const { isDarkTheme, toggleTheme, isLoaded } = useTheme();
-  
+
   // Используем хуки для работы с localStorage
-  const { activeTab, setActiveTab, filterCategory, setFilterCategory } = useAppSettings();
+  const { activeTab, setActiveTab, filterCategory, setFilterCategory } =
+    useAppSettings();
   const { transactions, goals, achievements } = useAppData();
-  
+
   // Очистка localStorage от некорректных данных
   useLocalStorageCleanup();
-  
+
   // Миграция данных
   useDataMigration();
-  
+
   // Автоматическое обновление достижений
-  useAchievements(transactions.items, goals.items, achievements.items, achievements.setItems);
-  
+  useAchievements(
+    transactions.items,
+    goals.items,
+    achievements.items,
+    achievements.setItems,
+  );
+
   const [showAddModal, setShowAddModal] = useState(false);
   const [showGoalModal, setShowGoalModal] = useState(false);
-  const [notification, setNotification] = useState<{type: 'error' | 'success', message: string} | null>(null);
-  
+  const [notification, setNotification] = useState<{
+    type: 'error' | 'success';
+    message: string;
+  } | null>(null);
+
   const [newTransaction, setNewTransaction] = useState<NewTransaction>({
     type: 'expense',
     amount: '',
     category: 'Еда',
     date: new Date().toISOString().split('T')[0],
-    description: ''
+    description: '',
   });
 
   const [newGoal, setNewGoal] = useState<NewGoal>({
     title: '',
     target: '',
     current: 0,
-    type: 'save'
+    type: 'save',
   });
 
   // Функция для расчета текущего баланса
   const calculateBalance = () => {
-    return transactions.items.reduce((balance: number, transaction: Transaction) => {
-      return transaction.type === 'income' 
-        ? balance + transaction.amount 
-        : balance - transaction.amount;
-    }, 0);
+    return transactions.items.reduce(
+      (balance: number, transaction: Transaction) => {
+        return transaction.type === 'income'
+          ? balance + transaction.amount
+          : balance - transaction.amount;
+      },
+      0,
+    );
   };
 
   const addTransaction = () => {
     if (!newTransaction.amount || !newTransaction.category) return;
-    
+
     const amount = parseFloat(newTransaction.amount);
     const currentBalance = calculateBalance();
-    
+
     // Проверяем, если это расход и сумма превышает баланс
     if (newTransaction.type === 'expense' && amount > currentBalance) {
       setNotification({
         type: 'error',
-        message: `Недостаточно средств! Текущий баланс: ${currentBalance.toLocaleString('ru-RU')}₽`
+        message: `Недостаточно средств! Текущий баланс: ${currentBalance.toLocaleString('ru-RU')}₽`,
       });
-      
+
       // Автоматически скрываем уведомление через 5 секунд
       setTimeout(() => setNotification(null), 5000);
       return;
     }
-    
+
     // Добавляем транзакцию через хук
     transactions.addItem({
       type: newTransaction.type,
       amount: amount,
       category: newTransaction.category,
       date: newTransaction.date,
-      description: newTransaction.description
+      description: newTransaction.description,
     });
-    
+
     setShowAddModal(false);
     setNewTransaction({
       type: 'expense',
       amount: '',
       category: 'Еда',
       date: new Date().toISOString().split('T')[0],
-      description: ''
+      description: '',
     });
-    
+
     // Показываем успешное уведомление
     setNotification({
       type: 'success',
-      message: 'Операция успешно добавлена!'
+      message: 'Операция успешно добавлена!',
     });
-    
+
     setTimeout(() => setNotification(null), 3000);
   };
 
   const addGoal = () => {
     if (!newGoal.title || !newGoal.target) return;
-    
+
     // Добавляем цель через хук
     goals.addItem({
       title: newGoal.title,
       target: parseFloat(newGoal.target),
       current: 0,
-      type: newGoal.type
+      type: newGoal.type,
     });
-    
+
     setShowGoalModal(false);
     setNewGoal({ title: '', target: '', current: 0, type: 'save' });
   };
@@ -153,10 +170,19 @@ export default function FinHanceApp() {
   }
 
   return (
-    <div className={`min-h-screen transition-colors ${isDarkTheme ? 'bg-black' : 'bg-gray-50'}`}>
+    <div
+      className={`min-h-screen transition-colors ${isDarkTheme ? 'bg-black' : 'bg-gray-50'}`}
+    >
       <Header isDarkTheme={isDarkTheme} onToggleTheme={handleToggleTheme} />
-      <BalanceCard transactions={transactions.items} isDarkTheme={isDarkTheme} />
-      <Navigation activeTab={activeTab} onTabChange={handleTabChange} isDarkTheme={isDarkTheme} />
+      <BalanceCard
+        transactions={transactions.items}
+        isDarkTheme={isDarkTheme}
+      />
+      <Navigation
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        isDarkTheme={isDarkTheme}
+      />
 
       <main className="max-w-7xl mx-auto px-6 py-8">
         <AnimatedTabContent
@@ -199,17 +225,19 @@ export default function FinHanceApp() {
 
       {/* Уведомления */}
       {notification && (
-        <div className={`fixed top-4 right-4 z-50 p-4 rounded-2xl shadow-lg transition-all duration-300 ${
-          notification.type === 'error' 
-            ? 'bg-red-500 text-white' 
-            : 'bg-green-500 text-white'
-        }`}>
+        <div
+          className={`fixed top-4 right-4 z-50 p-4 rounded-2xl shadow-lg transition-all duration-300 ${
+            notification.type === 'error'
+              ? 'bg-red-500 text-white'
+              : 'bg-green-500 text-white'
+          }`}
+        >
           <div className="flex items-center gap-3">
             <span className="text-xl">
               {notification.type === 'error' ? '⚠️' : '✅'}
             </span>
             <span className="font-medium">{notification.message}</span>
-            <button 
+            <button
               onClick={() => setNotification(null)}
               className="ml-2 text-white/80 hover:text-white transition-colors"
             >

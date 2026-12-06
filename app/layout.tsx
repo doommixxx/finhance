@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { Metadata } from 'next';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: "FinHance - Умное управление финансами",
-  description: "Приложение для управления личными финансами с аналитикой и целями",
+  title: 'FinHance - Умное управление финансами',
+  description:
+    'Приложение для управления личными финансами с аналитикой и целями',
 };
 
 export default function RootLayout({
@@ -13,9 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru">
-      <body className="antialiased">
-        {children}
-      </body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

@@ -12,7 +12,7 @@ export function useTheme() {
     // Загружаем тему из localStorage только после гидратации
     const savedTheme = localStorage.getItem('finhance-theme');
     const theme = savedTheme === 'true';
-    
+
     setIsDarkTheme(theme);
     setIsLoaded(true);
   }, []);
@@ -26,6 +26,6 @@ export function useTheme() {
   return {
     isDarkTheme,
     toggleTheme,
-    isLoaded
+    isLoaded,
   };
 }

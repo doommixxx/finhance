@@ -32,17 +32,17 @@ class AuthService:
     async def create_user(self, user_data: UserCreate) -> User:
         """Создать нового пользователя"""
         hashed_password = self.get_password_hash(user_data.password)
-        
+
         db_user = UserModel(
             email=user_data.email,
             username=user_data.username,
-            hashed_password=hashed_password
+            hashed_password=hashed_password,
         )
-        
+
         self.db.add(db_user)
         await self.db.commit()
         await self.db.refresh(db_user)
-        
+
         return User.model_validate(db_user)
 
     async def authenticate_user(self, email: str, password: str) -> Optional[User]:
@@ -51,30 +51,35 @@ class AuthService:
             select(UserModel).where(UserModel.email == email)
         )
         user = result.scalar_one_or_none()
-        
+
         if not user:
             return None
         if not self.verify_password(password, user.hashed_password):
             return None
-        
+
         return User.model_validate(user)
 
-    def create_access_token(self, data: dict, expires_delta: Optional[timedelta] = None) -> str:
+    def create_access_token(
+        self, data: dict, expires_delta: Optional[timedelta] = None
+    ) -> str:
         """Создать JWT токен"""
         to_encode = data.copy()
         if expires_delta:
             expire = datetime.utcnow() + expires_delta
         else:
-            expire = datetime.utcnow() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-        
+            expire = datetime.utcnow() + timedelta(
+                minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
+            )
+
         to_encode.update({"exp": expire})
-        encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+        encoded_jwt = jwt.encode(
+            to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM
+        )
         return encoded_jwt
 
 
 async def get_current_user(
-    token: str = Depends(oauth2_scheme),
-    db: AsyncSession = Depends(get_db)
+    token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)
 ) -> User:
     """Получить текущего пользователя по токену"""
     credentials_exception = HTTPException(
@@ -84,7 +89,9 @@ async def get_current_user(
     )
 
     try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        payload = jwt.decode(
+            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
+        )
         email: str = payload.get("sub")
         if email is None:
             raise credentials_exception

@@ -28,26 +28,22 @@ export default function AnimatedTabContent({
   isDarkTheme,
   filterCategory,
   onFilterChange,
-  onToggleTheme
+  onToggleTheme,
 }: AnimatedTabContentProps) {
   const [previousTab, setPreviousTab] = useState(activeTab);
-  const [isAnimating, setIsAnimating] = useState(false);
   const { ref, tabTransition } = useAnime();
 
   useEffect(() => {
     if (previousTab !== activeTab) {
-      setIsAnimating(true);
-      
       // Определяем направление анимации
       const tabOrder = ['dashboard', 'transactions', 'goals', 'achievements'];
       const currentIndex = tabOrder.indexOf(activeTab);
       const previousIndex = tabOrder.indexOf(previousTab);
       const direction = currentIndex > previousIndex ? 'right' : 'left';
-      
+
       // Анимация перехода
       setTimeout(() => {
         tabTransition(direction, 0);
-        setIsAnimating(false);
         setPreviousTab(activeTab);
       }, 50);
     }
@@ -56,12 +52,14 @@ export default function AnimatedTabContent({
   const renderContent = () => {
     switch (activeTab) {
       case 'dashboard':
-        return <Dashboard transactions={transactions} isDarkTheme={isDarkTheme} />;
+        return (
+          <Dashboard transactions={transactions} isDarkTheme={isDarkTheme} />
+        );
       case 'transactions':
         return (
-          <Transactions 
-            transactions={transactions} 
-            isDarkTheme={isDarkTheme} 
+          <Transactions
+            transactions={transactions}
+            isDarkTheme={isDarkTheme}
             filterCategory={filterCategory}
             onFilterChange={onFilterChange}
           />
@@ -69,9 +67,13 @@ export default function AnimatedTabContent({
       case 'goals':
         return <Goals goals={goals} isDarkTheme={isDarkTheme} />;
       case 'achievements':
-        return <Achievements achievements={achievements} isDarkTheme={isDarkTheme} />;
+        return (
+          <Achievements achievements={achievements} isDarkTheme={isDarkTheme} />
+        );
       case 'settings':
-        return <Settings isDarkTheme={isDarkTheme} onToggleTheme={onToggleTheme} />;
+        return (
+          <Settings isDarkTheme={isDarkTheme} onToggleTheme={onToggleTheme} />
+        );
       default:
         return null;
     }
