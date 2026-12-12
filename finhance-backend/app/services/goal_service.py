@@ -2,6 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
 from typing import List, Optional
 from datetime import datetime
+from decimal import Decimal
 
 from app.models.goal import Goal as GoalModel, GoalStatus
 from app.schemas.goal import Goal, GoalCreate, GoalUpdate, GoalProgress
@@ -78,7 +79,7 @@ class GoalService:
             setattr(goal, field, value)
 
         # Проверяем, достигнута ли цель
-        if goal.current_amount >= goal.target_amount:
+        if Decimal(str(goal.current_amount)) >= Decimal(str(goal.target_amount)):
             goal.is_achieved = True
             goal.status = GoalStatus.COMPLETED
 
@@ -88,7 +89,7 @@ class GoalService:
         return Goal.model_validate(goal)
 
     async def contribute_to_goal(
-        self, goal_id: int, user_id: int, amount: float
+        self, goal_id: int, user_id: int, amount: Decimal
     ) -> bool:
         """Внести вклад в цель"""
         result = await self.db.execute(
@@ -105,10 +106,14 @@ class GoalService:
         if not goal:
             return False
 
-        goal.current_amount += amount
+        # До миграции существующая БД может возвращать DOUBLE PRECISION.
+        total = Decimal(str(goal.current_amount)) + amount
+        if total >= Decimal("1000000000000"):
+            raise ValueError("Сумма накоплений превышает допустимый предел")
+        goal.current_amount = total
 
         # Проверяем, достигнута ли цель
-        if goal.current_amount >= goal.target_amount:
+        if Decimal(str(goal.current_amount)) >= Decimal(str(goal.target_amount)):
             goal.is_achieved = True
             goal.status = GoalStatus.COMPLETED
 

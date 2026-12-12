@@ -4,6 +4,7 @@ from typing import List, Optional
 
 from app.core.database import get_db
 from app.models.goal import GoalStatus
+from decimal import Decimal
 from app.schemas.goal import Goal, GoalCreate, GoalUpdate, GoalProgress
 from app.schemas.user import User
 from app.services.goal_service import GoalService
@@ -95,16 +96,19 @@ async def update_goal(
 @router.post("/{goal_id}/contribute")
 async def contribute_to_goal(
     goal_id: int,
-    amount: float,
+    amount: Decimal = Query(..., gt=0, max_digits=14, decimal_places=2),
     current_user: User = Depends(require_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Внести вклад в цель"""
     goal_service = GoalService(db)
 
-    success = await goal_service.contribute_to_goal(
-        goal_id=goal_id, user_id=current_user.id, amount=amount
-    )
+    try:
+        success = await goal_service.contribute_to_goal(
+            goal_id=goal_id, user_id=current_user.id, amount=amount
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     if not success:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Цель не найдена"

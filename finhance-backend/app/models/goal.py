@@ -2,10 +2,12 @@ from sqlalchemy import (
     Column,
     Integer,
     String,
-    Float,
+    Numeric,
+    CheckConstraint,
     DateTime,
     ForeignKey,
     Boolean,
+    false,
     Enum,
 )
 from sqlalchemy.orm import relationship
@@ -24,17 +26,40 @@ class GoalStatus(str, enum.Enum):
 class Goal(Base):
     __tablename__ = "goals"
 
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    id = Column(Integer, primary_key=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
     title = Column(String, nullable=False)
     description = Column(String, nullable=True)
-    target_amount = Column(Float, nullable=False)
-    current_amount = Column(Float, default=0.0)
-    status = Column(Enum(GoalStatus), default=GoalStatus.ACTIVE)
+    target_amount = Column(Numeric(14, 2), nullable=False)
+    current_amount = Column(
+        Numeric(14, 2), nullable=False, default=0, server_default="0"
+    )
+    status = Column(
+        Enum(GoalStatus),
+        nullable=False,
+        default=GoalStatus.ACTIVE,
+        server_default=GoalStatus.ACTIVE.name,
+    )
     target_date = Column(DateTime(timezone=True), nullable=True)
-    is_achieved = Column(Boolean, default=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    is_achieved = Column(Boolean, nullable=False, default=False, server_default=false())
+    created_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    __table_args__ = (
+        CheckConstraint("title ~ '[^[:space:]]'", name="ck_goals_title_present"),
+        CheckConstraint(
+            "target_amount > 0 AND target_amount <> 'NaN'",
+            name="ck_goals_target_amount",
+        ),
+        CheckConstraint(
+            "current_amount >= 0 AND current_amount <> 'NaN'",
+            name="ck_goals_current_amount",
+        ),
+    )
 
     # Relationships
     user = relationship("User", back_populates="goals")

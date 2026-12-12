@@ -1,13 +1,14 @@
-from pydantic import BaseModel
+from app.schemas.fields import require_value, PositiveAmount, NonBlank
+from pydantic import field_validator, BaseModel
 from typing import Optional
 from datetime import datetime
 from app.models.goal import GoalStatus
 
 
 class GoalBase(BaseModel):
-    title: str
+    title: NonBlank
     description: Optional[str] = None
-    target_amount: float
+    target_amount: PositiveAmount
     target_date: Optional[datetime] = None
 
 
@@ -16,14 +17,17 @@ class GoalCreate(GoalBase):
 
 
 class GoalUpdate(BaseModel):
-    title: Optional[str] = None
+    title: Optional[NonBlank] = None
     description: Optional[str] = None
-    target_amount: Optional[float] = None
+    target_amount: Optional[PositiveAmount] = None
     target_date: Optional[datetime] = None
     status: Optional[GoalStatus] = None
 
+    _require_value = field_validator("title", "target_amount", "status")(require_value)
+
 
 class GoalInDB(GoalBase):
+    target_amount: float
     id: int
     user_id: int
     current_amount: float
