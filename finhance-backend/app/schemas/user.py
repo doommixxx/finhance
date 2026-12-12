@@ -1,11 +1,12 @@
-from pydantic import BaseModel, EmailStr
+from app.schemas.fields import require_value, NonBlank
+from pydantic import field_validator, BaseModel, EmailStr
 from typing import Optional
 from datetime import datetime
 
 
 class UserBase(BaseModel):
     email: EmailStr
-    username: str
+    username: NonBlank
 
 
 class UserCreate(UserBase):
@@ -14,8 +15,10 @@ class UserCreate(UserBase):
 
 class UserUpdate(BaseModel):
     email: Optional[EmailStr] = None
-    username: Optional[str] = None
+    username: Optional[NonBlank] = None
     password: Optional[str] = None
+
+    _require_value = field_validator("username", "email", "password")(require_value)
 
 
 class UserInDB(UserBase):

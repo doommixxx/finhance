@@ -1,0 +1,51 @@
+@startuml
+title Finhance — прикладная схема PostgreSQL
+hide circle
+skinparam linetype ortho
+
+entity "users" as users {
+  * id : INTEGER <<PK>>
+  --
+  * email : VARCHAR <<UNIQUE>>
+  * username : VARCHAR <<UNIQUE>>
+  * hashed_password : VARCHAR
+  * is_active : BOOLEAN
+  * created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+entity "transactions" as transactions {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK>>
+  * amount : NUMERIC(14,2)
+  * type : transactiontype
+  * category : transactioncategory
+  description : VARCHAR
+  * date : TIMESTAMPTZ
+  * created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+entity "goals" as goals {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK>>
+  * title : VARCHAR
+  description : VARCHAR
+  * target_amount : NUMERIC(14,2)
+  * current_amount : NUMERIC(14,2)
+  * status : goalstatus
+  target_date : TIMESTAMPTZ
+  * is_achieved : BOOLEAN
+  * created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+users ||--o{ transactions : "проводит"
+users ||--o{ goals : "ставит"
+
+legend bottom
+  * Обязательное поле. Оба внешних ключа используют ON DELETE RESTRICT.
+endlegend
+@enduml

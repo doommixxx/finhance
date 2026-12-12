@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import IntegrityError
 
 from app.core.database import get_db
 from app.schemas.user import User, UserUpdate
@@ -42,7 +43,17 @@ async def delete_current_user(
     """Удалить текущего пользователя"""
     user_service = UserService(db)
 
-    success = await user_service.delete_user(current_user.id)
+    try:
+        success = await user_service.delete_user(current_user.id)
+    except IntegrityError as exc:
+        await db.rollback()
+        # PostgreSQL distinguishes RESTRICT from a regular FK violation.
+        if getattr(exc.orig, "sqlstate", None) not in {"23001", "23503"}:
+            raise
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="У пользователя есть операции или цели",
+        ) from exc
     if not success:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Пользователь не найден"

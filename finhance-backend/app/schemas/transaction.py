@@ -1,11 +1,12 @@
-from pydantic import BaseModel
+from app.schemas.fields import require_value, PositiveAmount
+from pydantic import field_validator, BaseModel
 from typing import Optional
 from datetime import datetime
 from app.models.transaction import TransactionType, TransactionCategory
 
 
 class TransactionBase(BaseModel):
-    amount: float
+    amount: PositiveAmount
     type: TransactionType
     category: TransactionCategory
     description: Optional[str] = None
@@ -17,14 +18,19 @@ class TransactionCreate(TransactionBase):
 
 
 class TransactionUpdate(BaseModel):
-    amount: Optional[float] = None
+    amount: Optional[PositiveAmount] = None
     type: Optional[TransactionType] = None
     category: Optional[TransactionCategory] = None
     description: Optional[str] = None
     date: Optional[datetime] = None
 
+    _require_value = field_validator("amount", "type", "category", "date")(
+        require_value
+    )
+
 
 class TransactionInDB(TransactionBase):
+    amount: float
     id: int
     user_id: int
     created_at: datetime
