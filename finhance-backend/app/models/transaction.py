@@ -6,6 +6,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     Enum,
 )
 from sqlalchemy.orm import relationship
@@ -51,6 +52,7 @@ class Transaction(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
+        Index("ix_transactions_user_date", "user_id", "date"),
         CheckConstraint(
             "amount > 0 AND amount <> 'NaN'", name="ck_transactions_amount"
         ),

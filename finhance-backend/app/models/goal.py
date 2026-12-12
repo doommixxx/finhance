@@ -6,6 +6,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     Boolean,
     false,
     Enum,
@@ -50,6 +51,7 @@ class Goal(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     __table_args__ = (
+        Index("ix_goals_user_created_at", "user_id", "created_at"),
         CheckConstraint("title ~ '[^[:space:]]'", name="ck_goals_title_present"),
         CheckConstraint(
             "target_amount > 0 AND target_amount <> 'NaN'",
