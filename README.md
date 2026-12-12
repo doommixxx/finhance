@@ -37,6 +37,20 @@ if (-not (Test-Path finhance-backend/.env)) {
 
 Если команда `py` недоступна, вызовите установленный Python 3.12 по полному пути с теми же аргументами `-m venv finhance-backend/.venv`. Сохраните существующий `.env`, если база уже настроена. Для новой установки создайте базу в PostgreSQL и укажите в `finhance-backend/.env` свои `DATABASE_URL` и `SECRET_KEY`.
 
+Перед первым запуском API с пустой базой примените миграции из корня репозитория.
+
+```powershell
+.\finhance-backend\.venv\Scripts\python.exe -m alembic upgrade head
+```
+
+Для старой базы без истории Alembic сначала изучите [порядок перехода и проверку миграций](docs/module5/migrations.md). Выбор инструмента описан в [ADR-002](docs/adr/002_migration_tool.md).
+
+### Документация PostgreSQL
+
+- [ER-диаграмма](docs/data/er_diagram.puml), [ограничения целостности](docs/module5/integrity_constraints.md) и [словарь данных](docs/module5/data-dictionary.md).
+- [Настройка резервного копирования и восстановление](docs/module5/backup_instructions.md).
+- [Результаты проверки восстановления](docs/module5/backup_check.md).
+
 Для совместного запуска выполните команду ниже. Скрипт сам выбирает Python из `finhance-backend/.venv`, если эта среда существует.
 
 ```powershell
