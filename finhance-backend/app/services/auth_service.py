@@ -52,7 +52,7 @@ class AuthService:
         )
         user = result.scalar_one_or_none()
 
-        if not user:
+        if not user or not user.is_active:
             return None
         if not self.verify_password(password, user.hashed_password):
             return None

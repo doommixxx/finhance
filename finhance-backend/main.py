@@ -5,17 +5,16 @@ import uvicorn
 from contextlib import asynccontextmanager
 
 from app.api.v1 import transactions, goals, users, auth
-from app.core.database import init_db
+from app.core.database import engine
 from app.core.config import settings
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
-    await init_db()
-    yield
-    # Shutdown
-    pass
+    try:
+        yield
+    finally:
+        await engine.dispose()
 
 
 app = FastAPI(
