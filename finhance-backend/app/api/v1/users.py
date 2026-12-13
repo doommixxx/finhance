@@ -62,7 +62,7 @@ async def delete_current_user(
             raise
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="У пользователя есть операции или цели",
+            detail="У пользователя есть операции, цели или заявки",
         ) from exc
     if not success:
         raise HTTPException(

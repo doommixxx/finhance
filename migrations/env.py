@@ -7,7 +7,7 @@ from alembic import context
 from sqlalchemy import Connection
 
 from app.core.database import Base, engine
-from app.models import goal, transaction, user  # noqa: F401 — register ORM tables
+from app.models import api_request, expense, goal, transaction, user  # noqa: F401
 
 logging.basicConfig(format="%(levelname)s %(message)s")
 logging.getLogger("alembic").setLevel(logging.INFO)

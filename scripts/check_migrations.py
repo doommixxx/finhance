@@ -48,9 +48,16 @@ async def verify(url):
     try:
         version = await db.fetchval("SELECT version_num FROM alembic_version")
         print("Revision:", version)
-        if version != "003_seed_data":
+        if version != "005_expense_requests":
             raise RuntimeError("Unexpected revision")
-        for table, expected in (("users", 1), ("transactions", 2), ("goals", 1)):
+        for table, expected in (
+            ("users", 1),
+            ("transactions", 2),
+            ("goals", 1),
+            ("api_requests", 0),
+            ("expense_requests", 0),
+            ("expense_events", 0),
+        ):
             count = await db.fetchval(f"SELECT count(*) FROM {table}")
             print(f"{table}: {count} rows")
             if count != expected:

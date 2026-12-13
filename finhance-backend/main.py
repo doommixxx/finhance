@@ -5,27 +5,34 @@ import os
 import uvicorn
 from contextlib import asynccontextmanager
 
-from app.api.v1 import transactions, goals, users, auth
+import asyncio
+from contextlib import suppress
+from app.api.v1 import transactions, goals, users, auth, expenses
 from app.core.database import engine
 from app.core.config import settings
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    worker = asyncio.create_task(expenses.deliver_events())
     try:
         yield
     finally:
+        worker.cancel()
+        with suppress(asyncio.CancelledError):
+            await worker
         await engine.dispose()
 
 
 app = FastAPI(
     title="Finhance API",
     description="API для управления личными финансами",
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
 )
 
 install_errors(app)
+app.include_router(expenses.router, prefix="/api/v1", tags=["expense-requests"])
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
@@ -46,7 +53,7 @@ app.include_router(goals.router, prefix="/api/v1/goals", tags=["goals"])
 
 @app.get("/")
 async def root():
-    return {"message": "Finhance API", "version": "1.0.0"}
+    return {"message": "Finhance API", "version": app.version}
 
 
 @app.get("/health")
