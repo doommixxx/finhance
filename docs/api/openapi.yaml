@@ -1224,6 +1224,8 @@ components:
           type: string
         status:
           type: integer
+          minimum: 400
+          maximum: 599
         detail:
           type: string
       required:
@@ -1240,7 +1242,7 @@ components:
             $ref: '#/components/schemas/Problem'
           example:
             type: about:blank
-            title: Ошибка синтаксиса JSON или неверный диапазон дат
+            title: Bad Request
             status: 400
             detail: Ошибка синтаксиса JSON или неверный диапазон дат.
     Error401:
@@ -1251,7 +1253,7 @@ components:
             $ref: '#/components/schemas/Problem'
           example:
             type: about:blank
-            title: Неверные учётные данные или токен
+            title: Unauthorized
             status: 401
             detail: Неверные учётные данные или токен.
     Error403:
@@ -1262,7 +1264,7 @@ components:
             $ref: '#/components/schemas/Problem'
           example:
             type: about:blank
-            title: Недостаточно прав
+            title: Forbidden
             status: 403
             detail: Объект принадлежит другому пользователю.
     Error404:
@@ -1273,7 +1275,7 @@ components:
             $ref: '#/components/schemas/Problem'
           example:
             type: about:blank
-            title: Объект не найден
+            title: Not Found
             status: 404
             detail: Объект не найден.
     Error409:
@@ -1284,7 +1286,7 @@ components:
             $ref: '#/components/schemas/Problem'
           example:
             type: about:blank
-            title: Конфликт уникальности, состояния или связанных данных
+            title: Conflict
             status: 409
             detail: Конфликт уникальности, состояния или связанных данных.
     Error422:
@@ -1295,7 +1297,7 @@ components:
             $ref: '#/components/schemas/Problem'
           example:
             type: about:blank
-            title: Данные не соответствуют схеме
+            title: Unprocessable Content
             status: 422
             detail: Данные не соответствуют схеме.
     Error500:
@@ -1306,6 +1308,6 @@ components:
             $ref: '#/components/schemas/Problem'
           example:
             type: about:blank
-            title: Внутренняя ошибка сервера
+            title: Internal Server Error
             status: 500
             detail: Внутренняя ошибка сервера.

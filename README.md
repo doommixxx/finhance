@@ -244,7 +244,7 @@ npm run start
 
 ## API — проект контракта v1 (#26)
 
-[OpenAPI 3.0.3](docs/api/openapi.yaml) · [ADR 005](docs/adr/005_api_style.md)
+[Ресурсы и операции](docs/api/resources.md) · [OpenAPI 3.0.3](docs/api/openapi.yaml) · [ADR 005](docs/adr/005_api_style.md)
 
 Из корня проекта выполните `npm ci` и `npm run api:validate`.
 В двух отдельных терминалах запустите следующие команды.
