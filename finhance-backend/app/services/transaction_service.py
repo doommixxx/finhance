@@ -29,7 +29,7 @@ class TransactionService:
         )
 
         self.db.add(db_transaction)
-        await self.db.commit()
+        await self.db.flush()
         await self.db.refresh(db_transaction)
 
         return Transaction.model_validate(db_transaction)

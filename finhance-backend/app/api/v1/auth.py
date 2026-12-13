@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordRequestForm
+from fastapi import Form
+from pydantic import EmailStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -10,7 +11,7 @@ from app.services.user_service import UserService
 router = APIRouter()
 
 
-@router.post("/register", response_model=User)
+@router.post("/register", response_model=User, status_code=201)
 async def register(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
     """Регистрация нового пользователя"""
     auth_service = AuthService(db)
@@ -20,7 +21,7 @@ async def register(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
     existing_user = await user_service.get_user_by_email(user_data.email)
     if existing_user:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=status.HTTP_409_CONFLICT,
             detail="Пользователь с таким email уже существует",
         )
 
@@ -31,12 +32,16 @@ async def register(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
 
 @router.post("/login", response_model=Token)
 async def login(
-    form_data: OAuth2PasswordRequestForm = Depends(), db: AsyncSession = Depends(get_db)
+    username: EmailStr = Form(...),
+    password: str = Form(..., min_length=1),
+    db: AsyncSession = Depends(get_db),
 ):
     """Аутентификация пользователя"""
     auth_service = AuthService(db)
 
-    user = await auth_service.authenticate_user(form_data.username, form_data.password)
+    if len(password.encode()) > 72:
+        raise HTTPException(422, "Допустимо до 72 байт пароля")
+    user = await auth_service.authenticate_user(username, password)
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -44,7 +49,7 @@ async def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    access_token = auth_service.create_access_token(data={"sub": user.email})
+    access_token = auth_service.create_access_token(data={"sub": str(user.id)})
     return {"access_token": access_token, "token_type": "bearer"}
 
 

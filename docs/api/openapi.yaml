@@ -806,6 +806,8 @@ components:
           example: demo-only-123
           format: password
           minLength: 1
+          maxLength: 72
+          description: До 72 байт в UTF-8 (bcrypt).
       required:
         - email
         - username
@@ -824,6 +826,8 @@ components:
           example: demo-only-123
           format: password
           minLength: 1
+          maxLength: 72
+          description: До 72 байт в UTF-8 (bcrypt).
       required:
         - username
         - password
@@ -874,6 +878,8 @@ components:
           example: demo-only-123
           format: password
           minLength: 1
+          maxLength: 72
+          description: До 72 байт в UTF-8 (bcrypt).
       minProperties: 1
     User:
       type: object

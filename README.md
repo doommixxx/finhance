@@ -31,7 +31,7 @@ npm.cmd ci
 py -3.12 -m venv finhance-backend/.venv
 .\finhance-backend\.venv\Scripts\python.exe -m pip install -r finhance-backend/requirements.txt
 if (-not (Test-Path finhance-backend/.env)) {
-    Copy-Item finhance-backend/env.example finhance-backend/.env
+    Copy-Item finhance-backend/.env.example finhance-backend/.env
 }
 ```
 
@@ -159,14 +159,18 @@ DATABASE_URL=postgresql+asyncpg://username:password@localhost:5432/finhance_db
 ```
 
 ### 2. Переменные окружения
-Скопируйте `finhance-backend/env.example` в `finhance-backend/.env` и настройте:
+
+Создайте случайный ключ командой `python -c "import secrets; print(secrets.token_hex(32))"`
+и запишите результат в SECRET_KEY только в локальном файле .env.
+
+Скопируйте `finhance-backend/.env.example` в `finhance-backend/.env` и настройте:
 
 ```env
 # Database
 DATABASE_URL=postgresql+asyncpg://username:password@localhost:5432/finhance_db
 
 # Security
-SECRET_KEY=your-super-secret-key-change-this-in-production
+SECRET_KEY=
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 
