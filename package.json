@@ -19,7 +19,11 @@
     "typecheck": "tsc --noEmit",
     "hooks:install": "git config --local core.hooksPath .githooks",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "api:docs": "node scripts/api-docs.cjs",
+    "api:mock": "prism mock -h 127.0.0.1 -p 4010 docs/api/openapi.yaml",
+    "api:check-mock": "node scripts/check-api-mock.cjs",
+    "api:validate": "node -e \"require('@apidevtools/swagger-parser').validate('docs/api/openapi.yaml').then(api=>console.log(api.info.title,api.info.version))\""
   },
   "dependencies": {
     "animejs": "^4.2.2",
@@ -30,7 +34,9 @@
     "recharts": "^3.2.1"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^12.1.0",
     "@next/eslint-plugin-next": "15.5.4",
+    "@stoplight/prism-cli": "^5.16.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -41,6 +47,7 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "16.5.0",
     "prettier": "3.10.1",
+    "swagger-ui-dist": "^5.36.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "typescript-eslint": "8.74.0",
