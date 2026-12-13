@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Finhance API
-  version: 1.0.0
+  version: 1.1.0
   description: >-
     Проект контракта #26. Для Prism в Authorize укажите mock-token. Для FastAPI получите JWT через
     POST /auth/login. Списки содержат только свои записи. PUT заменяет все поля формы, PATCH меняет
@@ -14,6 +14,121 @@ servers:
 security:
   - bearerAuth: []
 paths:
+  /expense-requests/:
+    get:
+      tags: [expense-requests]
+      operationId: listExpenseRequests
+      summary: Свои и назначенные заявки за период по времени создания
+      parameters:
+        - in: query
+          name: start_date
+          schema: {type: string, format: date-time, example: '2026-12-01T00:00:00Z'}
+        - in: query
+          name: end_date
+          schema: {type: string, format: date-time, example: '2026-12-31T23:59:59Z'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/ExpenseRequest'}}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '500': {$ref: '#/components/responses/Error500'}
+    post:
+      tags: [expense-requests]
+      operationId: submitExpense
+      summary: Назначить согласующего по имени пользователя
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 128, example: submit-15}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ExpenseSubmission'}
+      responses:
+        '201':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ExpenseRequest'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /expense-requests/{request_id}/decisions:
+    post:
+      tags: [expense-requests]
+      operationId: decideExpense
+      summary: Принять решение по назначенной заявке без списания средств
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 128, example: decide-15}
+        - in: path
+          name: request_id
+          required: true
+          schema: {type: integer, minimum: 1, example: 15}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ExpenseDecision'}
+      responses:
+        '201':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ExpenseRequest'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /notifications/:
+    get:
+      tags: [expense-requests]
+      operationId: listNotices
+      summary: Последние 20 доставленных событий участника
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/ExpenseNotice'}}
+        '401': {$ref: '#/components/responses/Error401'}
+        '403': {$ref: '#/components/responses/Error403'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /webhooks/expenses:
+    post:
+      tags: [expense-requests]
+      operationId: receiveExpenseEvent
+      summary: Подтвердить доставку события по подписи HMAC-SHA256
+      security: [{eventSignature: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ExpenseEvent'}
+      responses:
+        '204':
+          description: Успешно
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '422': {$ref: '#/components/responses/Error422'}
+        '500': {$ref: '#/components/responses/Error500'}
   /auth/register:
     post:
       tags:
@@ -749,11 +864,56 @@ paths:
           $ref: '#/components/responses/Error500'
 components:
   securitySchemes:
+    eventSignature:
+      type: apiKey
+      in: header
+      name: X-Event-Signature
+      description: HMAC-SHA256 от текста expense-event:<event_id> в hex, внутренний отправитель.
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    ExpenseSubmission:
+      type: object
+      additionalProperties: false
+      required: [title, amount, reviewer]
+      properties:
+        title: {type: string, minLength: 1, maxLength: 120, pattern: '\S', example: Ноутбук}
+        amount: {$ref: '#/components/schemas/Amount'}
+        reviewer: {type: string, pattern: '\S', example: Anna}
+    ExpenseDecision:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: {type: string, enum: [approved, rejected], example: approved}
+    ExpenseRequest:
+      type: object
+      required: [id, title, amount, author, reviewer, status, created_at, incoming]
+      properties:
+        id: {type: integer}
+        title: {type: string}
+        amount: {$ref: '#/components/schemas/Amount'}
+        author: {type: string}
+        reviewer: {type: string}
+        incoming: {type: boolean}
+        status: {type: string, enum: [pending, approved, rejected]}
+        created_at: {type: string, format: date-time}
+    ExpenseEvent:
+      type: object
+      additionalProperties: false
+      required: [event_id]
+      properties:
+        event_id: {type: integer, minimum: 1, example: 1}
+    ExpenseNotice:
+      type: object
+      required: [event_id, request_id, status, title]
+      properties:
+        event_id: {type: integer}
+        request_id: {type: integer}
+        status: {type: string, enum: [pending, approved, rejected]}
+        title: {type: string}
     Amount:
       type: number
       minimum: 0.01

@@ -1,6 +1,7 @@
 'use client';
 
 import { Moon, Sun } from 'lucide-react';
+import Link from 'next/link';
 
 interface HeaderProps {
   isDarkTheme: boolean;
@@ -18,6 +19,12 @@ export default function Header({ isDarkTheme, onToggleTheme }: HeaderProps) {
               Умное управление финансами
             </p>
           </div>
+          <Link
+            className="ml-auto rounded-xl border border-gray-500 px-3 py-3 text-sm hover:bg-gray-800"
+            href="/account"
+          >
+            Кабинет
+          </Link>
           <button
             onClick={onToggleTheme}
             className="p-4 hover:bg-gray-800 rounded-2xl transition-colors"

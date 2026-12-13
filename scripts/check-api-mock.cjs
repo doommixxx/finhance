@@ -21,7 +21,9 @@ async function checkMock() {
   for (const [path, methods] of Object.entries(api.paths)) {
     for (const [method, op] of Object.entries(methods)) {
       const headers = {};
-      if ((op.security ?? api.security).length)
+      if (op.security?.some((scheme) => scheme.eventSignature))
+        headers['X-Event-Signature'] = 'mock-signature';
+      else if ((op.security ?? api.security).length)
         headers.Authorization = 'Bearer mock-token';
       let route = path;
       const query = new URLSearchParams();

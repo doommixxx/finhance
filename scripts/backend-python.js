@@ -17,7 +17,11 @@ function spawnBackendPython(args, options = {}) {
 }
 
 if (require.main === module) {
-  const child = spawnBackendPython(['start.py'], { stdio: 'inherit' });
+  const entry =
+    process.argv[2] === '--demo-account'
+      ? '../scripts/demo_account.py'
+      : 'start.py';
+  const child = spawnBackendPython([entry], { stdio: 'inherit' });
   child.on('error', (error) => {
     console.error(
       `Не удалось запустить Python. Проверьте виртуальную среду backend: ${error.message}`,
