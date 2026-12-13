@@ -1,0 +1,23 @@
+meta {
+  name: Success - progress
+  type: http
+  seq: 22
+}
+
+get {
+  url: {{baseUrl}}/goals/progress
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+tests {
+  test("Success HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    expect(data[0].progress_percentage).to.equal(20);
+  });
+}

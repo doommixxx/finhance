@@ -1,0 +1,23 @@
+meta {
+  name: Success - register-second
+  type: http
+  seq: 29
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {"email":"b{{run}}@example.org","username":"b{{run}}","password":"{{pass}}"}
+}
+
+tests {
+  test("Success HTTP 201", function () {
+    expect(res.getStatus()).to.equal(201);
+    const data = res.getBody();
+    expect(data).to.include.keys("id","email","username"); expect(data).not.to.have.property("hashed_password");
+  });
+}

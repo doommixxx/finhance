@@ -1,0 +1,23 @@
+meta {
+  name: Success - summary
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/transactions/summary
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+tests {
+  test("Success HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    expect(data.transaction_count).to.equal(1); expect(data.balance).to.equal(-250);
+  });
+}

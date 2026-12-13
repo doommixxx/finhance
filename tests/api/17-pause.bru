@@ -1,0 +1,27 @@
+meta {
+  name: Success - pause
+  type: http
+  seq: 17
+}
+
+patch {
+  url: {{baseUrl}}/goals/{{goal}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+body:json {
+  {"status":"paused"}
+}
+
+tests {
+  test("Success HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    expect(data.status).to.equal("paused");
+  });
+}

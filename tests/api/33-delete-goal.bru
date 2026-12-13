@@ -1,0 +1,22 @@
+meta {
+  name: Success - delete-goal
+  type: http
+  seq: 33
+}
+
+delete {
+  url: {{baseUrl}}/goals/{{goal}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+tests {
+  test("Success HTTP 204", function () {
+    expect(res.getStatus()).to.equal(204);
+    expect(res.getBody() || "").to.equal("");
+  });
+}

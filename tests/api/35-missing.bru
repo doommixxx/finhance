@@ -1,0 +1,23 @@
+meta {
+  name: Errors - missing
+  type: http
+  seq: 35
+}
+
+get {
+  url: {{baseUrl}}/transactions/{{tx}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+tests {
+  test("Errors HTTP 404", function () {
+    expect(res.getStatus()).to.equal(404);
+    const data = res.getBody();
+    expect(data).to.include.keys("type","title","status","detail"); expect(data.status).to.equal(404); expect(res.getHeader("content-type")).to.include("application/problem+json");
+  });
+}

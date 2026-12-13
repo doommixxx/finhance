@@ -1,0 +1,24 @@
+meta {
+  name: Success - login-second
+  type: http
+  seq: 30
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  username: b{{run}}@example.org
+  password: {{pass}}
+}
+
+tests {
+  test("Success HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    expect(data.token_type).to.equal("bearer"); bru.setVar("otherToken", data.access_token);
+  });
+}

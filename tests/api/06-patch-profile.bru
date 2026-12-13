@@ -1,0 +1,27 @@
+meta {
+  name: Success - patch-profile
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/users/me
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+body:json {
+  {"username":"a{{run}}"}
+}
+
+tests {
+  test("Success HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    expect(data).to.include.keys("id","email","username"); expect(data).not.to.have.property("hashed_password");
+  });
+}

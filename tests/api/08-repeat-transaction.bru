@@ -1,0 +1,28 @@
+meta {
+  name: Success - repeat-transaction
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/transactions/
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+  Idempotency-Key: {{run}}-tx
+}
+
+body:json {
+  {"amount":125,"type":"expense","category":"food","description":null,"date":"2026-12-13T10:00:00Z"}
+}
+
+tests {
+  test("Success HTTP 201", function () {
+    expect(res.getStatus()).to.equal(201);
+    const data = res.getBody();
+    expect(data.id).to.equal(Number(bru.getVar("tx")));
+  });
+}
