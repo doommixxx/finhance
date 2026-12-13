@@ -1,3 +1,4 @@
+from app.schemas.user import UserBase
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import IntegrityError
@@ -19,6 +20,15 @@ async def get_current_user(
 
 
 @router.put("/me", response_model=User)
+async def replace_current_user(
+    user_update: UserBase,
+    current_user: User = Depends(require_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await update_current_user(user_update, current_user, db)
+
+
+@router.patch("/me", response_model=User)
 async def update_current_user(
     user_update: UserUpdate,
     current_user: User = Depends(require_user),
@@ -36,7 +46,7 @@ async def update_current_user(
     return updated_user
 
 
-@router.delete("/me")
+@router.delete("/me", status_code=204)
 async def delete_current_user(
     current_user: User = Depends(require_user), db: AsyncSession = Depends(get_db)
 ):
@@ -59,4 +69,4 @@ async def delete_current_user(
             status_code=status.HTTP_404_NOT_FOUND, detail="Пользователь не найден"
         )
 
-    return {"message": "Пользователь успешно удален"}
+    return None

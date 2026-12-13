@@ -1,0 +1,28 @@
+meta {
+  name: Errors - key-conflict
+  type: http
+  seq: 27
+}
+
+post {
+  url: {{baseUrl}}/transactions/
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+  Idempotency-Key: {{run}}-tx
+}
+
+body:json {
+  {"amount":2,"type":"expense","category":"food","description":null,"date":"2026-12-13T10:00:00Z"}
+}
+
+tests {
+  test("Errors HTTP 409", function () {
+    expect(res.getStatus()).to.equal(409);
+    const data = res.getBody();
+    expect(data).to.include.keys("type","title","status","detail"); expect(data.status).to.equal(409); expect(res.getHeader("content-type")).to.include("application/problem+json");
+  });
+}

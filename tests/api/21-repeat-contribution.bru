@@ -1,0 +1,28 @@
+meta {
+  name: Success - repeat-contribution
+  type: http
+  seq: 21
+}
+
+post {
+  url: {{baseUrl}}/goals/{{goal}}/contributions
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+  Idempotency-Key: {{run}}-part
+}
+
+body:json {
+  {"amount":100}
+}
+
+tests {
+  test("Success HTTP 201", function () {
+    expect(res.getStatus()).to.equal(201);
+    const data = res.getBody();
+    expect(data.current_amount).to.equal(100);
+  });
+}

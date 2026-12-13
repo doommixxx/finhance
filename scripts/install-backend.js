@@ -89,7 +89,7 @@ function installBackendDependencies() {
 
 function setupBackendEnv() {
   const envPath = path.join(backendPath, '.env');
-  const envExamplePath = path.join(backendPath, 'env.example');
+  const envExamplePath = path.join(backendPath, '.env.example');
 
   if (!fs.existsSync(envPath) && fs.existsSync(envExamplePath)) {
     colorLog('cyan', '📝 Создание .env файла...');

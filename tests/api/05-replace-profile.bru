@@ -1,0 +1,27 @@
+meta {
+  name: Success - replace-profile
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/users/me
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+body:json {
+  {"email":"a{{run}}@example.org","username":"new{{run}}"}
+}
+
+tests {
+  test("Success HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    expect(data).to.include.keys("id","email","username"); expect(data).not.to.have.property("hashed_password");
+  });
+}

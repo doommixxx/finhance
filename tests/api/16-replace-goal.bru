@@ -1,0 +1,27 @@
+meta {
+  name: Success - replace-goal
+  type: http
+  seq: 16
+}
+
+put {
+  url: {{baseUrl}}/goals/{{goal}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+body:json {
+  {"title":"Trip","target_amount":500,"description":null,"target_date":null}
+}
+
+tests {
+  test("Success HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    expect(data.title).to.equal("Trip");
+  });
+}

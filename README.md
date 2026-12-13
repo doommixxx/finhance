@@ -31,7 +31,7 @@ npm.cmd ci
 py -3.12 -m venv finhance-backend/.venv
 .\finhance-backend\.venv\Scripts\python.exe -m pip install -r finhance-backend/requirements.txt
 if (-not (Test-Path finhance-backend/.env)) {
-    Copy-Item finhance-backend/env.example finhance-backend/.env
+    Copy-Item finhance-backend/.env.example finhance-backend/.env
 }
 ```
 
@@ -159,14 +159,18 @@ DATABASE_URL=postgresql+asyncpg://username:password@localhost:5432/finhance_db
 ```
 
 ### 2. Переменные окружения
-Скопируйте `finhance-backend/env.example` в `finhance-backend/.env` и настройте:
+
+Создайте случайный ключ командой `python -c "import secrets; print(secrets.token_hex(32))"`
+и запишите результат в SECRET_KEY только в локальном файле .env.
+
+Скопируйте `finhance-backend/.env.example` в `finhance-backend/.env` и настройте:
 
 ```env
 # Database
 DATABASE_URL=postgresql+asyncpg://username:password@localhost:5432/finhance_db
 
 # Security
-SECRET_KEY=your-super-secret-key-change-this-in-production
+SECRET_KEY=
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 
@@ -242,7 +246,7 @@ npm run start
 
 Порядок работы с задачами, ветками и Pull Request описан в [модели ветвления Finhance](docs/branching.md).
 
-## API — проект контракта v1 (#26)
+## API
 
 [Ресурсы и операции](docs/api/resources.md) · [OpenAPI 3.0.3](docs/api/openapi.yaml) · [ADR 005](docs/adr/005_api_style.md)
 
@@ -268,5 +272,58 @@ curl.exe -i -H "Authorization: Bearer mock-token" http://127.0.0.1:4010/goals/1
 После правок спецификации перезапустите Prism и обновите страницу Swagger UI.
 
 Prism возвращает статические примеры без префикса /api/v1. Изменения не сохраняются.
-Целевой адрес FastAPI — http://127.0.0.1:8000/api/v1. Реализация согласуется
-с контрактом в #27. Страница FastAPI /docs отражает текущий код сервера.
+### Локальный FastAPI
+
+[Журнал изменений](docs/api/changelog.md) · [Результаты](docs/api/results.md) · [Коллекция Bruno](tests/api)
+
+В .env укажите отдельную пустую базу PostgreSQL или базу под управлением Alembic из работы №5.
+Если таблицы уже существуют без истории миграций, используйте новую базу.
+Для PowerShell из корня проекта с установленными зависимостями выполните
+
+```powershell
+finhance-backend/.venv/Scripts/python.exe -m alembic upgrade head
+npm run dev:backend
+```
+
+Базовый URL — http://127.0.0.1:8000/api/v1. Страница http://127.0.0.1:8000/docs
+отражает маршруты сервера. Полные примеры и коды ошибок доступны на порту 8080.
+Для проверки реального сервиса в Swagger UI выберите FastAPI.
+
+### Регистрация, вход и операции
+
+Команды для PowerShell 7 создают отдельную учётную запись. При входе поле username
+содержит email. JWT действует по умолчанию 30 минут. Передавайте его в заголовке
+Authorization. В Swagger UI вставляйте только значение токена.
+
+```powershell
+$api = 'http://127.0.0.1:8000/api/v1'
+$name = 'demo' + [guid]::NewGuid().ToString('N')
+$email = "$name@example.org"
+$password = [guid]::NewGuid().ToString()
+$body = @{email=$email; username=$name; password=$password} | ConvertTo-Json -Compress
+curl.exe -sS "$api/auth/register" --json $body
+$login = curl.exe -sS "$api/auth/login" --data-urlencode "username=$email" --data-urlencode "password=$password" | ConvertFrom-Json
+$auth = "Authorization: Bearer $($login.access_token)"
+$key = [guid]::NewGuid()
+$tx = curl.exe -sS "$api/transactions/" -H $auth -H "Idempotency-Key: $key" --json '{"amount":125,"type":"expense","category":"food"}' | ConvertFrom-Json
+curl.exe -sS "$api/transactions/?category_filter=food&limit=10" -H $auth
+curl.exe -sS "$api/transactions/$($tx.id)" -X PATCH -H $auth --json '{"amount":150}'
+curl.exe -i "$api/transactions/$($tx.id)" -X DELETE -H $auth
+```
+
+При повторе одного POST сохраните ключ. Для новой операции создайте другой.
+Таблица api_requests хранит ответы до удаления аккаунта. Для промышленной
+эксплуатации потребуется определить срок хранения записей.
+
+### Запуск коллекции
+
+Запускайте целиком по порядку на тестовой базе. Переменная baseUrl задана в
+tests/api/environments/local.bru. Токены двух пользователей получаются при входе
+и хранятся в памяти запуска. В конце коллекция удаляет созданные записи и аккаунты.
+
+```powershell
+Set-Location tests/api
+npx.cmd --yes @usebruno/cli@3.5.3 run --env local --sandbox=safe
+```
+
+Для другого порта добавьте `--env-var baseUrl=http://127.0.0.1:8016/api/v1`.

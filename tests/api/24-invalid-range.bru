@@ -1,0 +1,23 @@
+meta {
+  name: Errors - invalid-range
+  type: http
+  seq: 24
+}
+
+get {
+  url: {{baseUrl}}/transactions/?start_date=2026-12-14T00:00:00Z&end_date=2026-12-13T00:00:00Z
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+tests {
+  test("Errors HTTP 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    const data = res.getBody();
+    expect(data).to.include.keys("type","title","status","detail"); expect(data.status).to.equal(400); expect(res.getHeader("content-type")).to.include("application/problem+json");
+  });
+}

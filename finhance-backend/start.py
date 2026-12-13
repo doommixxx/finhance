@@ -26,8 +26,8 @@ if __name__ == "__main__":
     # Проверяем наличие .env файла
     env_file = current_dir / ".env"
     if not env_file.exists():
-        print("⚠️  Файл .env не найден. Создайте его на основе env.example")
-        print("📝 Скопируйте env.example в .env и настройте переменные окружения")
+        print("⚠️  Файл .env не найден. Создайте его на основе .env.example")
+        print("📝 Скопируйте .env.example в .env и настройте переменные окружения")
         sys.exit(1)
 
     port = int(os.environ.get("BACKEND_PORT", "8000"))

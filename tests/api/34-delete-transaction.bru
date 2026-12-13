@@ -1,0 +1,22 @@
+meta {
+  name: Success - delete-transaction
+  type: http
+  seq: 34
+}
+
+delete {
+  url: {{baseUrl}}/transactions/{{tx}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+tests {
+  test("Success HTTP 204", function () {
+    expect(res.getStatus()).to.equal(204);
+    expect(res.getBody() || "").to.equal("");
+  });
+}

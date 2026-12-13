@@ -1,0 +1,27 @@
+meta {
+  name: Success - replace-transaction
+  type: http
+  seq: 10
+}
+
+put {
+  url: {{baseUrl}}/transactions/{{tx}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+body:json {
+  {"amount":200,"type":"expense","category":"food","description":null,"date":"2026-12-13T10:00:00Z"}
+}
+
+tests {
+  test("Success HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    expect(data.amount).to.equal(200);
+  });
+}

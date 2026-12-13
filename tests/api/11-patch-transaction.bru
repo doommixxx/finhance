@@ -1,0 +1,27 @@
+meta {
+  name: Success - patch-transaction
+  type: http
+  seq: 11
+}
+
+patch {
+  url: {{baseUrl}}/transactions/{{tx}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+body:json {
+  {"amount":250}
+}
+
+tests {
+  test("Success HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    expect(data.amount).to.equal(250);
+  });
+}

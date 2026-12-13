@@ -1,0 +1,22 @@
+meta {
+  name: Success - delete-second
+  type: http
+  seq: 32
+}
+
+delete {
+  url: {{baseUrl}}/users/me
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{otherToken}}
+}
+
+tests {
+  test("Success HTTP 204", function () {
+    expect(res.getStatus()).to.equal(204);
+    expect(res.getBody() || "").to.equal("");
+  });
+}

@@ -10,7 +10,7 @@ from typing import Optional
 from app.core.database import get_db
 from app.core.config import settings
 from app.models.user import User as UserModel
-from app.schemas.user import User, UserCreate, TokenData
+from app.schemas.user import User, UserCreate
 
 # Password hashing
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -92,19 +92,14 @@ async def get_current_user(
         payload = jwt.decode(
             token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
         )
-        email: str = payload.get("sub")
-        if email is None:
+        user_id = int(payload["sub"])
+        if not 0 < user_id <= 2147483647 or "exp" not in payload:
             raise credentials_exception
-        token_data = TokenData(email=email)
-    except JWTError:
+    except (JWTError, KeyError, ValueError, TypeError):
         raise credentials_exception
-
-    result = await db.execute(
-        select(UserModel).where(UserModel.email == token_data.email)
-    )
-    user = result.scalar_one_or_none()
-
+    user = await db.get(UserModel, user_id)
     if user is None:
         raise credentials_exception
-
+    if not user.is_active:
+        raise HTTPException(403, "Учётная запись отключена")
     return User.model_validate(user)

@@ -1,0 +1,23 @@
+meta {
+  name: Success - read-transaction
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/transactions/{{tx}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+tests {
+  test("Success HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    expect(data.category).to.equal("food");
+  });
+}

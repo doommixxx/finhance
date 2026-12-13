@@ -1,3 +1,4 @@
+from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
 from typing import List, Optional
@@ -17,7 +18,7 @@ class GoalService:
         db_goal = GoalModel(user_id=user_id, **goal_data.model_dump())
 
         self.db.add(db_goal)
-        await self.db.commit()
+        await self.db.flush()
         await self.db.refresh(db_goal)
 
         return Goal.model_validate(db_goal)
@@ -64,15 +65,17 @@ class GoalService:
     ) -> Optional[Goal]:
         """Обновить цель"""
         result = await self.db.execute(
-            select(GoalModel).where(
-                and_(GoalModel.id == goal_id, GoalModel.user_id == user_id)
-            )
+            select(GoalModel)
+            .with_for_update()
+            .where(and_(GoalModel.id == goal_id, GoalModel.user_id == user_id))
         )
         goal = result.scalar_one_or_none()
 
         if not goal:
             return None
 
+        if goal.status in (GoalStatus.COMPLETED, GoalStatus.CANCELLED):
+            raise HTTPException(409, "Цель закрыта")
         update_data = goal_update.model_dump(exclude_unset=True)
 
         for field, value in update_data.items():
@@ -93,7 +96,9 @@ class GoalService:
     ) -> bool:
         """Внести вклад в цель"""
         result = await self.db.execute(
-            select(GoalModel).where(
+            select(GoalModel)
+            .with_for_update()
+            .where(
                 and_(
                     GoalModel.id == goal_id,
                     GoalModel.user_id == user_id,
@@ -117,7 +122,7 @@ class GoalService:
             goal.is_achieved = True
             goal.status = GoalStatus.COMPLETED
 
-        await self.db.commit()
+        await self.db.flush()
 
         return True
 

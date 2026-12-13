@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from app.api.errors import install_errors
 from fastapi.middleware.cors import CORSMiddleware
 import os
 import uvicorn
@@ -24,10 +25,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+install_errors(app)
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.ALLOWED_ORIGINS,
+    allow_origins=[*settings.ALLOWED_ORIGINS, "http://127.0.0.1:8080"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

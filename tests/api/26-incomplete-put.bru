@@ -1,0 +1,27 @@
+meta {
+  name: Errors - incomplete-put
+  type: http
+  seq: 26
+}
+
+put {
+  url: {{baseUrl}}/transactions/{{tx}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+body:json {
+  {"amount":10}
+}
+
+tests {
+  test("Errors HTTP 422", function () {
+    expect(res.getStatus()).to.equal(422);
+    const data = res.getBody();
+    expect(data).to.include.keys("type","title","status","detail"); expect(data.status).to.equal(422); expect(res.getHeader("content-type")).to.include("application/problem+json");
+  });
+}

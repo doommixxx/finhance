@@ -1,0 +1,23 @@
+meta {
+  name: Success - read-goal
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/goals/{{goal}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+tests {
+  test("Success HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody();
+    expect(data.target_amount).to.equal(500);
+  });
+}

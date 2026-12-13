@@ -1,0 +1,23 @@
+meta {
+  name: Access - foreign-transaction
+  type: http
+  seq: 31
+}
+
+get {
+  url: {{baseUrl}}/transactions/{{tx}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{otherToken}}
+}
+
+tests {
+  test("Access HTTP 403", function () {
+    expect(res.getStatus()).to.equal(403);
+    const data = res.getBody();
+    expect(data).to.include.keys("type","title","status","detail"); expect(data.status).to.equal(403); expect(res.getHeader("content-type")).to.include("application/problem+json");
+  });
+}

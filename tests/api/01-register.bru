@@ -1,0 +1,27 @@
+meta {
+  name: Success - register
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {"email":"a{{run}}@example.org","username":"a{{run}}","password":"{{pass}}"}
+}
+
+script:pre-request {
+  bru.setVar("run", String(Date.now())); bru.setVar("pass", "Tmp-" + bru.getVar("run") + "-" + Math.random());
+}
+
+tests {
+  test("Success HTTP 201", function () {
+    expect(res.getStatus()).to.equal(201);
+    const data = res.getBody();
+    expect(data).to.include.keys("id","email","username"); expect(data).not.to.have.property("hashed_password");
+  });
+}

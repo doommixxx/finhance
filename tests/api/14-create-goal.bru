@@ -1,0 +1,28 @@
+meta {
+  name: Success - create-goal
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/goals/
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+  Idempotency-Key: {{run}}-goal
+}
+
+body:json {
+  {"title":"Test","target_amount":500,"description":null,"target_date":null}
+}
+
+tests {
+  test("Success HTTP 201", function () {
+    expect(res.getStatus()).to.equal(201);
+    const data = res.getBody();
+    expect(data.status).to.equal("active"); bru.setVar("goal",data.id);
+  });
+}
