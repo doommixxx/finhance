@@ -1,0 +1,1311 @@
+openapi: 3.0.3
+info:
+  title: Finhance API
+  version: 1.0.0
+  description: >-
+    Проект контракта #26. Для Prism в Authorize укажите mock-token. Для FastAPI получите JWT через
+    POST /auth/login. Списки содержат только свои записи. PUT заменяет все поля формы, PATCH меняет
+    переданные поля. Достижение целевой суммы автоматически завершает цель.
+servers:
+  - url: http://127.0.0.1:4010
+    description: Prism
+  - url: http://127.0.0.1:8000/api/v1
+    description: FastAPI (#27)
+security:
+  - bearerAuth: []
+paths:
+  /auth/register:
+    post:
+      tags:
+        - auth
+      operationId: register
+      summary: Создать аккаунт
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /auth/login:
+    post:
+      tags:
+        - auth
+      operationId: login
+      summary: Получить JWT по email и паролю
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /auth/me:
+    get:
+      tags:
+        - auth
+      operationId: getIdentity
+      summary: Проверить текущую сессию
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /users/me:
+    get:
+      tags:
+        - users
+      operationId: getProfile
+      summary: Получить свой профиль
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
+    put:
+      tags:
+        - users
+      operationId: replaceProfile
+      summary: Заменить профиль без смены пароля
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Profile'
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+    patch:
+      tags:
+        - users
+      operationId: patchProfile
+      summary: Изменить профиль или пароль
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPatch'
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+    delete:
+      tags:
+        - users
+      operationId: deleteAccount
+      summary: Удалить аккаунт без связанных записей
+      responses:
+        '204':
+          description: Удалено без тела ответа
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /transactions/:
+    get:
+      tags:
+        - transactions
+      operationId: listTransactions
+      summary: Мои транзакции за период включительно
+      parameters:
+        - in: query
+          name: skip
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - in: query
+          name: type_filter
+          schema:
+            $ref: '#/components/schemas/TransactionType'
+        - in: query
+          name: category_filter
+          schema:
+            $ref: '#/components/schemas/Category'
+        - in: query
+          name: start_date
+          schema:
+            type: string
+            example: '2026-12-13T10:00:00Z'
+            format: date-time
+        - in: query
+          name: end_date
+          schema:
+            type: string
+            example: '2026-12-13T10:00:00Z'
+            format: date-time
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+    post:
+      tags:
+        - transactions
+      operationId: createTransaction
+      summary: Создать транзакцию
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: >-
+            Уникальный ключ операции. Повтор с тем же телом возвращает исходный ответ, с другим —
+            409.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            example: demo-001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionCreate'
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /transactions/{transaction_id}:
+    get:
+      tags:
+        - transactions
+      operationId: getTransaction
+      summary: Получить транзакцию
+      parameters:
+        - in: path
+          name: transaction_id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+    put:
+      tags:
+        - transactions
+      operationId: replaceTransaction
+      summary: Полностью заменить транзакцию
+      parameters:
+        - in: path
+          name: transaction_id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionReplace'
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+    patch:
+      tags:
+        - transactions
+      operationId: patchTransaction
+      summary: Частично изменить транзакцию
+      parameters:
+        - in: path
+          name: transaction_id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionPatch'
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+    delete:
+      tags:
+        - transactions
+      operationId: deleteTransaction
+      summary: Удалить транзакцию
+      parameters:
+        - in: path
+          name: transaction_id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '204':
+          description: Удалено без тела ответа
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /goals/:
+    get:
+      tags:
+        - goals
+      operationId: listGoals
+      summary: Мои цели
+      parameters:
+        - in: query
+          name: skip
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - in: query
+          name: status_filter
+          schema:
+            $ref: '#/components/schemas/GoalStatus'
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Goal'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+    post:
+      tags:
+        - goals
+      operationId: createGoal
+      summary: Создать цель
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: >-
+            Уникальный ключ операции. Повтор с тем же телом возвращает исходный ответ, с другим —
+            409.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            example: demo-001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalCreate'
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /goals/{goal_id}:
+    get:
+      tags:
+        - goals
+      operationId: getGoal
+      summary: Получить цель
+      parameters:
+        - in: path
+          name: goal_id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+    put:
+      tags:
+        - goals
+      operationId: replaceGoal
+      summary: Полностью заменить цель
+      parameters:
+        - in: path
+          name: goal_id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalReplace'
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+    patch:
+      tags:
+        - goals
+      operationId: patchGoal
+      summary: Частично изменить цель
+      parameters:
+        - in: path
+          name: goal_id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalPatch'
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+    delete:
+      tags:
+        - goals
+      operationId: deleteGoal
+      summary: Удалить цель
+      parameters:
+        - in: path
+          name: goal_id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '204':
+          description: Удалено без тела ответа
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /transactions/summary:
+    get:
+      tags:
+        - transactions
+      operationId: getSummary
+      summary: Сводка за период включительно
+      parameters:
+        - in: query
+          name: start_date
+          schema:
+            type: string
+            example: '2026-12-13T10:00:00Z'
+            format: date-time
+        - in: query
+          name: end_date
+          schema:
+            type: string
+            example: '2026-12-13T10:00:00Z'
+            format: date-time
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summary'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /goals/progress:
+    get:
+      tags:
+        - goals
+      operationId: getProgress
+      summary: Прогресс активных целей
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Progress'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /goals/{goal_id}/contributions:
+    post:
+      tags:
+        - goals
+      operationId: contribute
+      summary: Внести сумму в активную цель и вернуть обновлённую цель
+      parameters:
+        - in: path
+          name: goal_id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: >-
+            Уникальный ключ операции. Повтор с тем же телом возвращает исходный ответ, с другим —
+            409.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            example: demo-001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Contribution'
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '500':
+          $ref: '#/components/responses/Error500'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Amount:
+      type: number
+      minimum: 0.01
+      maximum: 999999999999.99
+      multipleOf: 0.01
+      example: 150
+    TransactionType:
+      type: string
+      example: expense
+      enum:
+        - expense
+        - income
+    Category:
+      type: string
+      example: food
+      enum:
+        - food
+        - transport
+        - entertainment
+        - health
+        - education
+        - shopping
+        - bills
+        - salary
+        - freelance
+        - investment
+        - other
+    GoalStatus:
+      type: string
+      example: active
+      enum:
+        - active
+        - paused
+        - cancelled
+        - completed
+    Register:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          example: demo@example.org
+          format: email
+        username:
+          type: string
+          example: demo
+          pattern: \S
+        password:
+          type: string
+          example: demo-only-123
+          format: password
+          minLength: 1
+      required:
+        - email
+        - username
+        - password
+    Login:
+      type: object
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          example: demo@example.org
+          format: email
+          description: Email пользователя
+        password:
+          type: string
+          example: demo-only-123
+          format: password
+          minLength: 1
+      required:
+        - username
+        - password
+    Token:
+      type: object
+      additionalProperties: false
+      properties:
+        access_token:
+          type: string
+          example: mock-token
+        token_type:
+          type: string
+          example: bearer
+          enum:
+            - bearer
+      required:
+        - access_token
+        - token_type
+    Profile:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          example: demo@example.org
+          format: email
+        username:
+          type: string
+          example: demo
+          pattern: \S
+      required:
+        - email
+        - username
+    UserPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          example: demo@example.org
+          format: email
+        username:
+          type: string
+          example: demo
+          pattern: \S
+        password:
+          type: string
+          example: demo-only-123
+          format: password
+          minLength: 1
+      minProperties: 1
+    User:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 1
+        created_at:
+          type: string
+          example: '2026-12-13T10:00:00Z'
+          format: date-time
+        updated_at:
+          type: string
+          example: '2026-12-13T10:00:00Z'
+          format: date-time
+          nullable: true
+        email:
+          type: string
+          example: demo@example.org
+          format: email
+        username:
+          type: string
+          example: demo
+          pattern: \S
+        is_active:
+          type: boolean
+          example: true
+      required:
+        - id
+        - created_at
+        - updated_at
+        - email
+        - username
+        - is_active
+    TransactionCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        amount:
+          $ref: '#/components/schemas/Amount'
+        type:
+          $ref: '#/components/schemas/TransactionType'
+        category:
+          $ref: '#/components/schemas/Category'
+        description:
+          type: string
+          example: Покупка
+          nullable: true
+        date:
+          type: string
+          example: '2026-12-13T10:00:00Z'
+          format: date-time
+      required:
+        - amount
+        - type
+        - category
+    TransactionReplace:
+      type: object
+      additionalProperties: false
+      properties:
+        amount:
+          $ref: '#/components/schemas/Amount'
+        type:
+          $ref: '#/components/schemas/TransactionType'
+        category:
+          $ref: '#/components/schemas/Category'
+        description:
+          type: string
+          example: Покупка
+          nullable: true
+        date:
+          type: string
+          example: '2026-12-13T10:00:00Z'
+          format: date-time
+      required:
+        - amount
+        - type
+        - category
+        - description
+        - date
+    TransactionPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        amount:
+          $ref: '#/components/schemas/Amount'
+        type:
+          $ref: '#/components/schemas/TransactionType'
+        category:
+          $ref: '#/components/schemas/Category'
+        description:
+          type: string
+          example: Покупка
+          nullable: true
+        date:
+          type: string
+          example: '2026-12-13T10:00:00Z'
+          format: date-time
+      minProperties: 1
+    Transaction:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 1
+        created_at:
+          type: string
+          example: '2026-12-13T10:00:00Z'
+          format: date-time
+        updated_at:
+          type: string
+          example: '2026-12-13T10:00:00Z'
+          format: date-time
+          nullable: true
+        user_id:
+          type: integer
+          minimum: 1
+          example: 1
+        amount:
+          $ref: '#/components/schemas/Amount'
+        type:
+          $ref: '#/components/schemas/TransactionType'
+        category:
+          $ref: '#/components/schemas/Category'
+        description:
+          type: string
+          example: Покупка
+          nullable: true
+        date:
+          type: string
+          example: '2026-12-13T10:00:00Z'
+          format: date-time
+      required:
+        - id
+        - created_at
+        - updated_at
+        - user_id
+        - amount
+        - type
+        - category
+        - description
+        - date
+    GoalCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          example: Ноутбук
+          pattern: \S
+        target_amount:
+          $ref: '#/components/schemas/Amount'
+        description:
+          type: string
+          example: Для учёбы
+          nullable: true
+        target_date:
+          type: string
+          example: '2027-12-01T00:00:00Z'
+          format: date-time
+          nullable: true
+      required:
+        - title
+        - target_amount
+    GoalReplace:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          example: Ноутбук
+          pattern: \S
+        target_amount:
+          $ref: '#/components/schemas/Amount'
+        description:
+          type: string
+          example: Для учёбы
+          nullable: true
+        target_date:
+          type: string
+          example: '2027-12-01T00:00:00Z'
+          format: date-time
+          nullable: true
+      required:
+        - title
+        - target_amount
+        - description
+        - target_date
+    GoalPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          example: Ноутбук
+          pattern: \S
+        target_amount:
+          $ref: '#/components/schemas/Amount'
+        description:
+          type: string
+          example: Для учёбы
+          nullable: true
+        target_date:
+          type: string
+          example: '2027-12-01T00:00:00Z'
+          format: date-time
+          nullable: true
+        status:
+          type: string
+          example: active
+          enum:
+            - active
+            - paused
+            - cancelled
+      minProperties: 1
+    Goal:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 1
+        created_at:
+          type: string
+          example: '2026-12-13T10:00:00Z'
+          format: date-time
+        updated_at:
+          type: string
+          example: '2026-12-13T10:00:00Z'
+          format: date-time
+          nullable: true
+        user_id:
+          type: integer
+          minimum: 1
+          example: 1
+        title:
+          type: string
+          example: Ноутбук
+          pattern: \S
+        target_amount:
+          $ref: '#/components/schemas/Amount'
+        description:
+          type: string
+          example: Для учёбы
+          nullable: true
+        target_date:
+          type: string
+          example: '2027-12-01T00:00:00Z'
+          format: date-time
+          nullable: true
+        current_amount:
+          type: number
+          example: 0
+        status:
+          $ref: '#/components/schemas/GoalStatus'
+        is_achieved:
+          type: boolean
+          example: false
+      required:
+        - id
+        - created_at
+        - updated_at
+        - user_id
+        - title
+        - target_amount
+        - description
+        - target_date
+        - current_amount
+        - status
+        - is_achieved
+    Contribution:
+      type: object
+      additionalProperties: false
+      properties:
+        amount:
+          $ref: '#/components/schemas/Amount'
+      required:
+        - amount
+    Progress:
+      type: object
+      additionalProperties: false
+      properties:
+        goal_id:
+          type: integer
+          minimum: 1
+          example: 1
+        title:
+          type: string
+          example: Ноутбук
+          pattern: \S
+        current_amount:
+          type: number
+          example: 0
+        target_amount:
+          type: number
+          minimum: 0.01
+          maximum: 999999999999.99
+          multipleOf: 0.01
+          example: 150
+        progress_percentage:
+          type: number
+          example: 0
+        days_remaining:
+          type: integer
+          nullable: true
+          example: 353
+      required:
+        - goal_id
+        - title
+        - current_amount
+        - target_amount
+        - progress_percentage
+        - days_remaining
+    Summary:
+      type: object
+      additionalProperties: false
+      properties:
+        total_income:
+          type: number
+          example: 0
+        total_expenses:
+          type: number
+          example: 0
+        balance:
+          type: number
+          example: 0
+        transaction_count:
+          type: integer
+          example: 0
+      required:
+        - total_income
+        - total_expenses
+        - balance
+        - transaction_count
+    Problem:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+      required:
+        - type
+        - title
+        - status
+        - detail
+  responses:
+    Error400:
+      description: Ошибка синтаксиса JSON или неверный диапазон дат
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Ошибка синтаксиса JSON или неверный диапазон дат
+            status: 400
+            detail: Ошибка синтаксиса JSON или неверный диапазон дат.
+    Error401:
+      description: Неверные учётные данные или токен
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Неверные учётные данные или токен
+            status: 401
+            detail: Неверные учётные данные или токен.
+    Error403:
+      description: Недостаточно прав
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Недостаточно прав
+            status: 403
+            detail: Объект принадлежит другому пользователю.
+    Error404:
+      description: Объект не найден
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Объект не найден
+            status: 404
+            detail: Объект не найден.
+    Error409:
+      description: Конфликт уникальности, состояния или связанных данных
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Конфликт уникальности, состояния или связанных данных
+            status: 409
+            detail: Конфликт уникальности, состояния или связанных данных.
+    Error422:
+      description: Данные не соответствуют схеме
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Данные не соответствуют схеме
+            status: 422
+            detail: Данные не соответствуют схеме.
+    Error500:
+      description: Внутренняя ошибка сервера
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            title: Внутренняя ошибка сервера
+            status: 500
+            detail: Внутренняя ошибка сервера.

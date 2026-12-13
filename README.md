@@ -241,3 +241,26 @@ npm run start
 ## 🤝 Вклад в проект
 
 Порядок работы с задачами, ветками и Pull Request описан в [модели ветвления Finhance](docs/branching.md).
+
+## API — проект контракта v1 (#26)
+
+[OpenAPI 3.0.3](docs/api/openapi.yaml) · [ADR 005](docs/adr/005_api_style.md)
+
+Из корня проекта выполните `npm ci` и `npm run api:validate`.
+В двух отдельных терминалах запустите следующие команды.
+
+| Команда | Адрес | Назначение |
+| --- | --- | --- |
+| `npm run api:docs` | http://127.0.0.1:8080/ | Swagger UI по файлу контракта |
+| `npm run api:mock` | http://127.0.0.1:4010 | Prism без базы данных |
+
+В Swagger UI выберите Prism, нажмите **Authorize**, введите `mock-token`
+и выполните GET /goals/{goal_id} с ID 1. В PowerShell можно проверить так.
+
+```powershell
+curl.exe -i -H "Authorization: Bearer mock-token" http://127.0.0.1:4010/goals/1
+```
+
+Prism возвращает статические примеры без префикса /api/v1. Изменения не сохраняются.
+Целевой адрес FastAPI — http://127.0.0.1:8000/api/v1. Реализация согласуется
+с контрактом в #27. Страница FastAPI /docs отражает текущий код сервера.
