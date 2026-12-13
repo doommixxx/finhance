@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Finhance • Интерактивный прототип</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f6fa;
+      color: #17263c;
+      font: 16px/1.5 system-ui;
+    }
+    main,
+    header {
+      width: min(1040px, 94%);
+      margin: auto;
+    }
+    header,
+    .row,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      padding: 18px 0;
+    }
+    strong {
+      font-size: 23px;
+      letter-spacing: -0.7px;
+    }
+    small,
+    .muted {
+      color: #516077;
+    }
+    strong span,
+    .positive {
+      color: #087355;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      min-height: 44px;
+      border-radius: 10px;
+      padding: 9px 14px;
+      border: 1px solid #acbacb;
+      background: white;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {
+      border-color: #076554;
+    }
+    button.primary,
+    button[aria-current='page'] {
+      background: #086751;
+      color: white;
+      border-color: #086751;
+    }
+    button:disabled {
+      opacity: 0.65;
+    }
+    input,
+    select {
+      width: 100%;
+      margin-top: 5px;
+      min-width: 0;
+    }
+    label {
+      display: block;
+      font-weight: 500;
+      min-width: 0;
+    }
+    nav {
+      gap: 6px;
+      border-bottom: 1px solid #cad4e1;
+      padding-bottom: 14px;
+    }
+    nav button {
+      background: transparent;
+      border-color: transparent;
+    }
+    article,
+    dialog {
+      background: white;
+      border: 1px solid #dfe6ee;
+      border-radius: 18px;
+      padding: 22px;
+      margin: 12px 0;
+      overflow-wrap: anywhere;
+      box-shadow: 0 6px 24px #17263c06;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0 0 12px;
+    }
+    h1 {
+      font-size: 28px;
+      letter-spacing: -0.7px;
+    }
+    h2 {
+      font-size: 19px;
+    }
+    .between {
+      justify-content: space-between;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+      gap: 12px;
+    }
+    .hero {
+      background: #12384b;
+      color: white;
+    }
+    .hero strong {
+      display: block;
+      font-size: 32px;
+    }
+    .hero small {
+      color: #c3e6e5;
+    }
+    .entry {
+      padding: 14px 0;
+      border-top: 1px solid #e0e6eb;
+    }
+    .login {
+      max-width: 435px;
+      margin: 5vh auto;
+    }
+    .login form,
+    dialog form {
+      display: grid;
+      gap: 13px;
+    }
+    dialog {
+      margin: auto;
+      width: min(460px, 94%);
+      max-height: 92dvh;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #14293980;
+    }
+    progress {
+      width: 100%;
+      accent-color: #087355;
+    }
+    .err {
+      color: #a12720;
+      font-size: 14px;
+      display: block;
+    }
+    [aria-invalid='true'] {
+      border: 2px solid #ad2929;
+    }
+    :focus-visible {
+      outline: 3px solid #ad5100;
+      outline-offset: 3px;
+    }
+    #notice {
+      min-height: 32px;
+      color: #07634d;
+      padding: 5px 0;
+    }
+    b {
+      overflow-wrap: anywhere;
+    }
+    button {
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 600px) {
+      article {
+        padding: 16px;
+      }
+      nav button {
+        font-size: 14px;
+        padding: 7px;
+      }
+      nav {
+        gap: 2px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      .grid {
+        gap: 4px;
+      }
+      header {
+        padding: 10px 0;
+      }
+    }
+  </style>
+  <header>
+    <strong>Fin<span>hance</span></strong
+    ><small>Прототип • Учебные данные</small>
+  </header>
+  <main>
+    <nav hidden></nav>
+    <div id="notice" role="status"></div>
+    <div id="screen"></div>
+  </main>
+  <dialog aria-labelledby="modalTitle"></dialog>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      screenBox = $('#screen'),
+      nav = $('nav'),
+      dialog = $('dialog');
+    const categories = {
+      food: 'Еда',
+      transport: 'Транспорт',
+      entertainment: 'Развлечения',
+      health: 'Здоровье',
+      education: 'Образование',
+      shopping: 'Покупки',
+      bills: 'Счета',
+      salary: 'Зарплата',
+      freelance: 'Фриланс',
+      investment: 'Инвестиции',
+      other: 'Другое',
+    };
+    const types = { expense: 'Расход', income: 'Доход' },
+      statuses = {
+        active: 'Активна',
+        paused: 'На паузе',
+        completed: 'Достигнута',
+        cancelled: 'Отменена',
+      };
+    const tabs = {
+      home: 'Обзор',
+      tx: 'Операции',
+      goals: 'Цели',
+      profile: 'Профиль',
+    };
+    const escapeText = (s) =>
+      String(s)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+    const money = (n) =>
+      (n / 100).toLocaleString('ru-RU', { style: 'currency', currency: 'RUB' });
+    const now = () => {
+      let d = new Date();
+      return new Date(+d - d.getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 16);
+    };
+    const btn = (a, t, primary = false) =>
+      '<button type="button" class="' +
+      (primary ? 'primary' : '') +
+      '" data-action="' +
+      a +
+      '">' +
+      t +
+      '</button>';
+    const input = (name, title, attrs = '') =>
+      '<label>' +
+      title +
+      '<input name="' +
+      name +
+      '" ' +
+      attrs +
+      ' aria-describedby="err-' +
+      name +
+      '"><span class="err" role="alert" id="err-' +
+      name +
+      '"></span></label>';
+    const select = (name, title, opts, all = false) =>
+      '<label>' +
+      title +
+      '<select name="' +
+      name +
+      '">' +
+      (all ? '<option value="">Все</option>' : '') +
+      Object.entries(opts)
+        .map(([v, t]) => '<option value="' + v + '">' + t + '</option>')
+        .join('') +
+      '</select></label>';
+    const amount = (name = 'amount', label = 'Сумма, ₽') =>
+      input(name, label, 'inputmode="decimal" required placeholder="0,00"');
+    const submit = (t) =>
+      '<button class="primary" type="submit">' + t + '</button>';
+    let page = 'login',
+      user = { username: 'Алексей', email: 'demo@example.org' },
+      goalId = 0;
+    let tx = [
+      ['expense', 'food', 125000, 'Продукты'],
+      ['expense', 'transport', 35000, 'Такси'],
+      ['income', 'salary', 6800000, 'Зарплата'],
+    ].map(([type, category, amount, description]) => ({
+      type,
+      category,
+      amount,
+      description,
+      date: now(),
+    }));
+    let goals = [
+      {
+        title: 'Путешествие',
+        target_amount: 9000000,
+        current_amount: 3150000,
+        status: 'active',
+      },
+    ];
+    function rows(list) {
+      return (
+        list
+          .map(
+            (t) =>
+              '<div class="row between entry"><div><b>' +
+              escapeText(t.description || categories[t.category]) +
+              '</b><br><small>' +
+              categories[t.category] +
+              ' · ' +
+              new Date(t.date).toLocaleDateString('ru-RU') +
+              '</small></div><b class="' +
+              (t.type === 'income' ? 'positive' : '') +
+              '">' +
+              (t.type === 'income' ? '+ ' : '− ') +
+              money(t.amount) +
+              '</b></div>',
+          )
+          .join('') ||
+        '<p>Операций нет. Измените фильтры или добавьте операцию.</p>'
+      );
+    }
+    function cards(status = '') {
+      return (
+        goals
+          .map((g, i) =>
+            status && g.status !== status
+              ? ''
+              : '<article><div class="row between"><h2>' +
+                escapeText(g.title) +
+                '</h2><b>' +
+                statuses[g.status] +
+                '</b></div>' +
+                escapeText(g.description || '') +
+                (g.target_date
+                  ? ' · до ' +
+                    new Date(g.target_date).toLocaleDateString('ru-RU')
+                  : '') +
+                '<progress aria-label="Прогресс цели" max="' +
+                g.target_amount +
+                '" value="' +
+                g.current_amount +
+                '"></progress><div class="row between"><span>' +
+                money(g.current_amount) +
+                ' из ' +
+                money(g.target_amount) +
+                '</span>' +
+                (g.status === 'active' ? btn('pay' + i, 'Пополнить') : '') +
+                '</div></article>',
+          )
+          .join('') || '<article>Нет целей с таким статусом.</article>'
+      );
+    }
+    function show(next, msg = '') {
+      page = next;
+      $('#notice').textContent = msg;
+      nav.style.display = tabs[page] ? 'flex' : 'none';
+      nav.hidden = !tabs[page];
+      nav.innerHTML = Object.entries(tabs)
+        .map(([v, t]) => btn(v, t))
+        .join('');
+      let body = '';
+      if (!tabs[page]) {
+        let reg = page === 'register';
+        body =
+          '<article class="login"><h1>' +
+          (reg ? 'Регистрация' : 'Вход в Finhance') +
+          '</h1><p class="muted">Используйте вымышленные данные. После обновления страницы изменения исчезнут.</p><form novalidate autocomplete="off">' +
+          input(
+            reg ? 'email' : 'username',
+            'Электронная почта',
+            'type="email" required',
+          ) +
+          (reg ? input('username', 'Имя', 'required') : '') +
+          input(
+            'password',
+            'Учебный пароль',
+            'type="password" required maxlength="72" autocomplete="new-password"',
+          ) +
+          submit(reg ? 'Зарегистрироваться' : 'Войти') +
+          btn(
+            reg ? 'login' : 'register',
+            reg ? 'Уже есть аккаунт' : 'Создать аккаунт',
+          ) +
+          btn('home', 'Войти в деморежим') +
+          '</form></article>';
+      } else {
+        nav
+          .querySelector('[data-action="' + page + '"]')
+          .setAttribute('aria-current', 'page');
+        body =
+          '<div class="row between"><h1>' +
+          tabs[page] +
+          '</h1>' +
+          (page === 'goals'
+            ? btn('create', 'Новая цель', true)
+            : page === 'profile'
+              ? btn('logout', 'Выйти')
+              : btn('add', 'Добавить операцию', true)) +
+          '</div>';
+        if (page === 'home') {
+          let total = (t) =>
+              tx.reduce((s, x) => s + (x.type === t ? x.amount : 0), 0),
+            a = total('income'),
+            b = total('expense');
+          body +=
+            '<div class="grid">' +
+            [
+              ['Баланс', a - b],
+              ['Доходы', a],
+              ['Расходы', b],
+            ]
+              .map(
+                ([k, v], i) =>
+                  '<article class="' +
+                  (!i ? 'hero' : '') +
+                  '"><small>' +
+                  k +
+                  '</small><br><strong>' +
+                  money(v) +
+                  '</strong></article>',
+              )
+              .join('') +
+            '</div><article><div class="row between"><h2>Последние операции</h2>' +
+            btn('tx', 'Все операции') +
+            '</div>' +
+            rows(tx.slice(0, 4)) +
+            '</article>' +
+            btn('goals', 'Перейти к целям');
+        }
+        if (page === 'tx')
+          body +=
+            '<article><div class="grid">' +
+            select('type_filter', 'Тип', types, true) +
+            select('category_filter', 'Категория', categories, true) +
+            input('start_date', 'С', 'type="date"') +
+            input('end_date', 'По', 'type="date"') +
+            '</div><p>' +
+            btn('tx', 'Сбросить фильтры') +
+            '</p><div id="list" aria-live="polite">' +
+            rows(tx) +
+            '</div></article>';
+        if (page === 'goals')
+          body +=
+            select('status_filter', 'Статус', statuses, true) +
+            '<div id="list" aria-live="polite">' +
+            cards() +
+            '</div>';
+        if (page === 'profile')
+          body +=
+            '<article><h2>' +
+            escapeText(user.username) +
+            '</h2>' +
+            escapeText(user.email) +
+            '<p class="muted">Учебный профиль. Данные не отправляются на сервер.</p></article>';
+      }
+      screenBox.innerHTML = body;
+      let h = $('h1');
+      h.tabIndex = -1;
+      h.focus();
+    }
+    function modal(kind) {
+      let add = kind === 'add',
+        goal = kind === 'create';
+      dialog.innerHTML =
+        '<form novalidate><h2 id="modalTitle">' +
+        (add
+          ? 'Новая операция'
+          : goal
+            ? 'Новая цель'
+            : 'Пополнить цель «' + escapeText(goals[goalId].title) + '»') +
+        '</h2>' +
+        (add
+          ? select('type', 'Тип', types) +
+            select('category', 'Категория', categories) +
+            amount() +
+            input('description', 'Описание') +
+            input(
+              'date',
+              'Дата и время',
+              'type="datetime-local" value="' + now() + '"',
+            )
+          : goal
+            ? input('title', 'Название', 'required') +
+              amount('target_amount', 'Целевая сумма, ₽') +
+              input('description', 'Описание') +
+              input('target_date', 'Срок', 'type="datetime-local"')
+            : amount()) +
+        '<div class="row">' +
+        submit(goal ? 'Создать цель' : add ? 'Сохранить' : 'Внести') +
+        btn('cancel', 'Отмена') +
+        '</div></form>';
+      dialog.querySelector('form').dataset.kind = kind;
+      dialog.showModal();
+    }
+    document.addEventListener('click', (e) => {
+      let a = e.target.closest('button')?.dataset.action;
+      if (!a) return;
+      if (a === 'cancel') dialog.close();
+      else if (a === 'logout') location.reload();
+      else if (a.startsWith('pay')) {
+        goalId = Number(a.slice(3));
+        modal('pay');
+      } else if (['create', 'add'].includes(a)) modal(a);
+      else show(a);
+    });
+    function error(el, msg) {
+      el.setAttribute('aria-invalid', 'true');
+      $('#err-' + el.name).textContent = msg;
+      el.focus();
+    }
+    function clear(el) {
+      el.removeAttribute('aria-invalid');
+      $('#err-' + el.name).textContent = '';
+    }
+    document.addEventListener('input', (e) => {
+      if (e.target.hasAttribute('aria-describedby')) clear(e.target);
+    });
+    screenBox.addEventListener('change', () => {
+      let get = (n) => $('[name="' + n + '"]').value;
+      if (page === 'goals') $('#list').innerHTML = cards(get('status_filter'));
+      if (page !== 'tx') return;
+      let from = get('start_date'),
+        to = get('end_date'),
+        end = $('[name=end_date]');
+      clear(end);
+      if (from && to && from > to) {
+        $('#list').textContent = 'Исправьте период, чтобы увидеть операции.';
+        return error(end, 'Конец периода раньше начала.');
+      }
+      $('#list').innerHTML = rows(
+        tx.filter(
+          (t) =>
+            (!get('type_filter') || get('type_filter') === t.type) &&
+            (!get('category_filter') ||
+              get('category_filter') === t.category) &&
+            (!from || t.date.slice(0, 10) >= from) &&
+            (!to || t.date.slice(0, 10) <= to),
+        ),
+      );
+    });
+    document.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let f = e.target,
+        k = f.dataset.kind,
+        d = Object.fromEntries(new FormData(f));
+      for (let el of f.querySelectorAll('input')) {
+        clear(el);
+        if (el.required && !el.value.trim())
+          return error(el, 'Заполните поле.');
+        if (!el.validity.valid)
+          return error(
+            el,
+            el.type === 'email'
+              ? 'Проверьте адрес почты.'
+              : 'Проверьте значение.',
+          );
+        if (el.name.endsWith('amount')) {
+          let s = el.value.trim().replace(',', '.'),
+            v = Math.round(Number(s) * 100);
+          if (!/^\d+([.]\d{1,2})?$/.test(s) || v < 1 || v > 99999999999999)
+            return error(
+              el,
+              'Введите от 0,01 до 999 999 999 999,99 ₽, до двух знаков после запятой.',
+            );
+          d[el.name] = v;
+        }
+      }
+      if (!k) {
+        user =
+          page === 'register'
+            ? { username: d.username, email: d.email }
+            : { ...user, email: d.username };
+        show(
+          'home',
+          page === 'register' ? 'Учебный профиль создан' : 'Вход выполнен',
+        );
+        return;
+      }
+      let msg = '';
+      if (k === 'add') {
+        tx.unshift({ ...d, date: d.date || now() });
+        msg = 'Операция сохранена';
+      }
+      if (k === 'create') {
+        goals.unshift({ ...d, current_amount: 0, status: 'active' });
+        msg = 'Цель создана';
+      }
+      if (k === 'pay') {
+        let g = goals[goalId];
+        if (g.current_amount + d.amount > 99999999999999)
+          return error(
+            f.elements.amount,
+            'Превышена допустимая сумма накоплений.',
+          );
+        g.current_amount += d.amount;
+        if (g.current_amount >= g.target_amount) g.status = 'completed';
+        msg = g.status === 'completed' ? 'Цель достигнута' : 'Взнос добавлен';
+      }
+      dialog.close();
+      show(page, msg);
+    });
+    show('login');
+  </script>
+</html>
