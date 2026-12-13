@@ -15,7 +15,7 @@ http
     if (req.url === '/') {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       return res.end(`<!doctype html><html lang="ru"><title>Finhance API</title>
-<link rel="stylesheet" href="/swagger-ui.css"><div id="api"></div>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/swagger-ui.css"><div id="api"></div>
 <script src="/swagger-ui-bundle.js"></script>
 <script>SwaggerUIBundle({url:'/openapi.yaml',dom_id:'#api',validatorUrl:null})</script></html>`);
     }

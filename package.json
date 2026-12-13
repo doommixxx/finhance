@@ -22,6 +22,7 @@
     "test:coverage": "vitest run --coverage",
     "api:docs": "node scripts/api-docs.cjs",
     "api:mock": "prism mock -h 127.0.0.1 -p 4010 docs/api/openapi.yaml",
+    "api:check-mock": "node scripts/check-api-mock.cjs",
     "api:validate": "node -e \"require('@apidevtools/swagger-parser').validate('docs/api/openapi.yaml').then(api=>console.log(api.info.title,api.info.version))\""
   },
   "dependencies": {
