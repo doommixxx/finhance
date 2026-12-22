@@ -1,0 +1,76 @@
+name: Finhance
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Build
+        run: |
+          npm ci
+          python -m venv finhance-backend/.venv
+          source finhance-backend/.venv/bin/activate
+          pip install -r finhance-backend/requirements.txt -r requirements-quality.txt
+          npm run build
+      - name: Static analysis
+        run: |
+          source finhance-backend/.venv/bin/activate
+          npm run format:check
+          npm run lint
+          npm run typecheck
+      - name: Tests
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+          SECRET_KEY: ${{ secrets.TEST_SECRET_KEY }}
+          BACKEND_PORT: '8000'
+          ENVIRONMENT: development
+          POSTGRES_DB: finhance_db
+          POSTGRES_USER: finhance
+          WEB_PORT: '3000'
+        run: |
+          source finhance-backend/.venv/bin/activate
+          npm test
+          docker compose config --quiet
+          docker compose -f docker-compose.yml -f ci-db.yml up -d --wait db
+          export DATABASE_URL="postgresql+asyncpg://finhance:$POSTGRES_PASSWORD@127.0.0.1:5432/finhance_db"
+          alembic upgrade head
+          (cd finhance-backend && exec python -m uvicorn main:app) &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/docs -o /dev/null
+          python ci_check.py
+  images:
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      REGISTRY: ghcr.io/doommixxx
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build images
+        run: |
+          docker build --target api -t "$REGISTRY/finhance-api:$GITHUB_SHA" .
+          docker build --target web --build-arg FINHANCE_API_URL=http://127.0.0.1:8000/api/v1 -t "$REGISTRY/finhance-web:$GITHUB_SHA" .
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish
+        if: github.event_name == 'push'
+        run: |
+          docker push "$REGISTRY/finhance-api:$GITHUB_SHA"
+          docker push "$REGISTRY/finhance-web:$GITHUB_SHA"
