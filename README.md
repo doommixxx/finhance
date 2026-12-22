@@ -339,3 +339,7 @@ npx.cmd --yes @usebruno/cli@3.5.3 run --env local --sandbox=safe
 ```
 
 Для другого порта добавьте `--env-var baseUrl=http://127.0.0.1:8016/api/v1`.
+
+## Практическая работа № 8
+
+[Docker Compose и GitHub Actions](docs/module8/deployment_instruction.md) · [Результаты локальной проверки](docs/module8/local_results.md)

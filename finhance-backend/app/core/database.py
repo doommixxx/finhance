@@ -8,7 +8,7 @@ class Base(DeclarativeBase):
 
 
 # Create async engine
-engine = create_async_engine(settings.DATABASE_URL, future=True)
+engine = create_async_engine(settings.DATABASE_URL, future=True, pool_pre_ping=True)
 
 # Create async session factory
 AsyncSessionLocal = async_sessionmaker(

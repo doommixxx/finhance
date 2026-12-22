@@ -46,3 +46,4 @@ cloud.txt
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!/.env.example
